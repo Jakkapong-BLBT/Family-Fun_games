@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Trip Game Party</title>
+<meta name="claude:search" content="แอปรวมเกมปาร์ตี้สำหรับงานเลี้ยงและทริปครอบครัว เล่นเป็นทีม มีตารางคะแนนรวม ตัวจับเวลา ผลัดตาตอบอัตโนมัติ เกมทายคำขวัญจังหวัด เกมเปิดภาพ 30 ช่องแล้วทาย เกมร้องเพลงต่อท่อนฮุก เกมทายสำนวนจากอีโมจิ เกมใบ้คำ และวงล้อสุ่ม หน้าตาสีชมพูม่วงเหลืองสดใส เหมาะฉายขึ้นจอใหญ่ คล้ายเกมโชว์ทางทีวี">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140f24);--ink:light-dark(#1d1530,#f5f0ff);--mut:light-dark(#6b6280,#b3a9cc);--card:light-dark(#f5f1fc,#221a3b);--line:light-dark(#e3dcf0,#3a2f5c);--pk:#ff2e7e;--vi:#2b1a5a;--yl:#ffd23f;--ok:#14b86a;--no:#ff4d4d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,button,.chip{font-family:Mitr,Sarabun,sans-serif;font-weight:500}
+button{font-size:16px;min-height:46px;padding:8px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+input,select,textarea{font:16px Sarabun,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--pk);color:#fff;padding:14px 16px 12px}
+header .in{max-width:1240px;margin:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(26px,4.2vw,44px);line-height:1.05;font-weight:600;flex:1;cursor:pointer}
+header h1 small{display:block;font:500 15px Sarabun,sans-serif;opacity:.9;margin-top:4px}
+header button{background:#fff;color:var(--pk);border-color:#fff}
+#scores{background:var(--vi);color:#fff;padding:10px 16px}
+#scores .in{max-width:1240px;margin:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.team{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:2px solid transparent;border-radius:16px;padding:4px 6px 4px 12px;cursor:pointer}
+.team.on{border-color:var(--yl);background:rgba(255,210,63,.16)}
+.team .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.team b{font:600 22px Mitr,sans-serif;min-width:2ch;text-align:center}
+.team button{min-height:34px;width:34px;padding:0;border-radius:10px;background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+</style>
+<header><div class="in"><h1 data-a="home"><span id="htitle">Family Trip Game Party 🎉</span><small id="hsub">เกมรวมฮา ทริปประจำปี</small></h1><button data-a="go" data-v="teams">👥 ผู้เล่น/ทีม</button><button data-a="go" data-v="admin" id="admBtn">⚙️ Admin</button></div></header>
+<div id="scores"><div class="in"></div></div>
+
+<style>
+main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.gcard{text-align:start;display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:22px;border:0;color:#fff;min-height:190px;position:relative;overflow:hidden}
+.gcard .ic{font-size:54px;line-height:1}
+.gcard h3{margin:0;font-size:24px;line-height:1.15}
+.gcard p{margin:0;font:15px/1.45 Sarabun,sans-serif;opacity:.95}
+.gcard .tag{position:absolute;top:14px;right:14px;background:var(--yl);color:#2b1a5a;font-size:13px;border-radius:99px;padding:2px 10px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.bar h2{margin:0;font-size:clamp(26px,3.6vw,40px);line-height:1.1;flex:1}
+.panel{background:var(--card);border-radius:20px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>label{flex:1 1 160px}
+label{display:block;font-weight:600;font-size:15px}label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
+.note{color:var(--mut);font-size:14px}
+.primary{background:var(--pk);border-color:var(--pk);color:#fff;font-size:20px;min-height:56px;padding:10px 28px}
+.turnbox{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;margin-bottom:14px}
+.who{font:500 22px Mitr,sans-serif}.who b{color:#fff;border-radius:14px;padding:4px 16px;margin-inline-start:6px;display:inline-block}
+.clock{--p:1;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pk) calc(var(--p)*360deg),var(--line) 0);flex:none}
+.clock span{width:78px;height:78px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:600 34px Mitr,sans-serif}
+.clock span.warn{color:var(--no);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.12)}}
+.stage{background:var(--vi);color:#fff;border-radius:24px;padding:clamp(20px,4vw,44px);text-align:center;min-height:240px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.stage .q{font:500 clamp(26px,4.4vw,50px)/1.3 Mitr,sans-serif}
+.stage .emo{font-size:clamp(54px,10vw,110px);line-height:1.2;letter-spacing:.06em}
+.stage .ans{font:600 clamp(28px,5vw,56px)/1.15 Mitr,sans-serif;color:var(--yl)}
+.stage .meta{font-size:15px;opacity:.8}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.ctl .ok{background:var(--ok);border-color:var(--ok);color:#fff;font-size:20px;flex:1 1 150px}
+.ctl .no{background:var(--no);border-color:var(--no);color:#fff;font-size:20px;flex:1 1 150px}
+#flash{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);background:var(--yl);color:#2b1a5a;font:600 clamp(26px,5vw,48px) Mitr,sans-serif;padding:18px 34px;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.25s;z-index:20;text-align:center;max-width:92vw}
+#flash.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+.item img{width:72px;height:54px;object-fit:cover;border-radius:8px;flex:none}
+.item .t{flex:1}
+.board{position:relative;margin:auto;max-width:900px;border-radius:18px;overflow:hidden;background:#000}
+.board img{display:block;width:100%}
+.tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr)}
+.tiles button{border-radius:0;border:2px solid var(--vi);background:var(--pk);color:#fff;font:600 clamp(16px,3vw,30px) Mitr,sans-serif;min-height:0;padding:0;transition:opacity .35s}
+.tiles button:nth-child(odd){background:#ff4d93}
+.tiles button.op{opacity:0;pointer-events:none}
+.lyr{white-space:pre-wrap;font:500 clamp(20px,3vw,32px)/1.55 Mitr,sans-serif}
+.hook{color:var(--yl)}
+.ytbtn{display:inline-block;background:#ff0033;color:#fff;font:500 clamp(20px,3vw,28px) Mitr,sans-serif;padding:16px 30px;border-radius:18px;text-decoration:none}
+.sstat{font:500 clamp(22px,3.4vw,38px)/1.3 Mitr,sans-serif;text-align:center;padding:16px;border-radius:20px;background:var(--card);margin-bottom:14px}.sstat b{color:var(--pk);font-size:1.3em}.sstat[data-c=sing]{background:var(--yl);color:#2b1a5a}.sstat[data-c=err]{background:var(--no);color:#fff;font-size:clamp(18px,2.6vw,28px)}.sstat[data-c=done]{background:var(--ok);color:#fff}
+.kara{background:#0b0820;border-radius:24px;padding:clamp(22px,4vw,48px) 16px;text-align:center;min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.kl{--p:0%;--f:#2f6bff;font:600 clamp(30px,5.6vw,66px)/1.4 Mitr,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 3px #000,2px 2px 0 #000,-1px -1px 0 #000;overflow:hidden}
+.kw{position:relative;display:inline-block}.kf{position:absolute;left:0;top:0;width:var(--p);overflow:hidden;color:var(--f)}
+.kl.h{--f:#ff2e7e}.kl.nx{opacity:.5;font-size:clamp(22px,3.8vw,44px)}.kl.nx .kf{display:none}
+.ktag{font:500 clamp(18px,2.4vw,26px) Mitr,sans-serif;color:var(--yl);min-height:1.3em}
+.ytw{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px}.ytw>div{text-align:center}
+.hook.now{background:rgba(255,210,63,.15);border-radius:14px;padding:6px 10px}
+.yt{aspect-ratio:16/9;width:100%;max-width:720px;margin:auto;border:0;border-radius:16px;background:#000}
+.wheelw{position:relative;max-width:520px;margin:auto}
+.wheelw canvas{width:100%;aspect-ratio:1;display:block}
+.wheelw .pin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border:18px solid transparent;border-top:34px solid var(--ink)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.end{font:500 22px Mitr,sans-serif}
+.rank{display:grid;gap:8px;max-width:560px;margin:14px auto}
+.modesw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font:500 17px Mitr,sans-serif}.modesw button.on{background:var(--vi);border-color:var(--vi);color:#fff}
+body.locked .adm{display:none!important}
+.mtag{font:500 14px Mitr,sans-serif;background:var(--yl);color:#2b1a5a;border-radius:99px;padding:4px 12px}
+.sllist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}.slit{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:400;cursor:pointer}.slit input{width:22px;height:22px;flex:none;margin-top:3px}.slit .note{font-size:13px}
+.bgnum{font:600 clamp(96px,20vw,220px)/1 Mitr,sans-serif;color:var(--yl)}.bghist span{display:inline-block;background:rgba(255,255,255,.15);border-radius:99px;padding:4px 14px;margin:3px;font:500 20px Mitr,sans-serif}
+.bgboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-top:16px}.bgboard span{text-align:center;padding:9px 0;border-radius:10px;background:var(--card);font:500 17px Mitr,sans-serif;color:var(--mut)}.bgboard span.on{background:var(--pk);color:#fff}.bgboard span.last{background:var(--yl);color:#2b1a5a;outline:3px solid var(--pk)}
+.rank div{display:flex;justify-content:space-between;background:rgba(255,255,255,.1);padding:10px 16px;border-radius:12px}
+</style>
+<main id="app"></main>
+<div id="flash"></div>
+<audio id="aud" preload="auto"></audio><audio id="aud2" preload="auto"></audio>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const COLS=['#ff3b5c','#2f7bff','#14b86a','#f5a700','#9b5cff','#ff7a1a','#00a8b5','#e84393'];
+
+/* ---------- ข้อมูลตั้งต้น ---------- */
+// คำขวัญ 77 จังหวัด จากวิกิพีเดีย "รายการคำขวัญประจำจังหวัดของไทย" (CC BY-SA 4.0)
+const PROV=[["เชียงราย", "เหนือ", "เหนือสุดในสยาม ชายแดนสามแผ่นดิน ถิ่นวัฒนธรรมล้านนา ล้ำค่าพระธาตุดอยตุง", 1], ["เชียงใหม่", "เหนือ", "ดอยสุเทพเป็นศรี ประเพณีเป็นสง่า บุปผชาติล้วนงามตา นามล้ำค่านครพิงค์", 1], ["น่าน", "เหนือ", "แข่งเรือลือเลื่อง เมืองงาช้างดำ จิตรกรรมวัดภูมินทร์ แดนดินส้มสีทอง เรืองรองพระธาตุแช่แห้ง", 1], ["พะเยา", "เหนือ", "กว๊านพะเยาแหล่งชีวิต ศักดิ์สิทธิ์พระเจ้าตนหลวง บวงสรวงพ่อขุนงำเมือง งามลือเลื่องดอยบุษราคัม", 1], ["แพร่", "เหนือ", "หม้อห้อมไม้สัก ถิ่นรักพระลอ ช่อแฮศรีเมือง ลือเลื่องแพะเมืองผี คนแพร่นี้ใจงาม", 1], ["แม่ฮ่องสอน", "เหนือ", "หมอกสามฤดู กองมูเสียดฟ้า ป่าเขียวขจี ผู้คนดี ประเพณีงาม ลือนามถิ่นบัวตอง", 1], ["ลำปาง", "เหนือ", "ถ่านหินลือชา รถม้าลือลั่น เครื่องปั้นลือนาม งามพระธาตุลือไกล ฝึกช้างใช้ลือโลก", 1], ["ลำพูน", "เหนือ", "พระธาตุเด่น พระรอดขลัง ลำไยดัง กระเทียมดี ประเพณีงาม จามเทวีศรีหริภุญไชย", 1], ["อุตรดิตถ์", "เหนือ", "เหล็กน้ำพี้ลือเลื่อง เมืองลางสาดหวาน บ้านพระยาพิชัยดาบหัก ถิ่นสักใหญ่ของโลก", 1], ["กาฬสินธุ์", "อีสาน", "หลวงพ่อองค์ดำลือเลือง เมืองฟ้าแดดสงยาง โปงลางเลิศล้ำ วัฒนธรรมภูไท ผ้าไหมแพรวา ผาเสวยภูพาน มหาธารลำปาว ไดโนเสาร์สัตว์โลกล้านปี", 1], ["ขอนแก่น", "อีสาน", "พระธาตุขามแก่น เสียงแคนดอกคูน ศูนย์รวมผ้าไหม ร่วมใจผูกเสี่ยว เที่ยวขอนแก่นนครใหญ่ ไดโนเสาร์สิรินธรเน่ สุดเท่เหรียญทองแรกมวยโอลิมปิก", 1], ["ชัยภูมิ", "อีสาน", "กำเนิดแม่น้ำชี สดุดีพญาแลผู้กล้า ปรางค์กู่เป็นสง่า ล้ำค่าพระธาตุชัยภูมิ สมบูรณ์ป่าเขาสรรพสัตว์ เด่นชัดลายผ้าไหม ดอกกระเจียวงามลือไกล อารยธรรมไทยทวารวดี", 1], ["นครพนม", "อีสาน", "พระธาตุพนมค่าล้ำ วัฒนธรรมหลากหลาย เรณูผู้ไท เรือไฟโสภา งามตาฝั่งโขง", 1], ["นครราชสีมา", "อีสาน", "เมืองหญิงกล้า ผ้าไหมดี หมี่โคราช ปราสาทหิน ดินด่านเกวียน", 1], ["บึงกาฬ", "อีสาน", "ภูทอกแหล่งพระธรรม ค่าล้ำยางพารา งามตาแก่งอาฮง บึงโขงหลงเพลินใจ น้ำตกใสเจ็ดสี ประเพณีแข่งเรือ เหนือสุดแดนอีสาน นมัสการหลวงพ่อใหญ่ ศูนย์รวมใจศาลสองนาง", 1], ["บุรีรัมย์", "อีสาน", "เมืองปราสาทหิน ถิ่นภูเขาไฟ ผ้าไหมสวย รวยวัฒนธรรม เลิศล้ำเมืองกีฬา", 1], ["มหาสารคาม", "อีสาน", "พุทธมณฑลอีสาน ถิ่นฐานอารยธรรม ผ้าไหมล้ำเลอค่า ตักสิลานคร", 1], ["มุกดาหาร", "อีสาน", "หอแก้วสูงเสียดฟ้า ภูผาเทิบแก่งกะเบา แปดเผ่าชนพื้นเมือง ลือเลื่องมะขามหวาน กลองโบราณล้ำเลิศ ถิ่นกำเนิดลำผญา ตระการตาชายโขง เชื่อมโยงอินโดจีน", 1], ["ยโสธร", "อีสาน", "เมืองบั้งไฟโก้ แตงโมหวาน หมอนขวานผ้าขิด แหล่งผลิตข้าวหอมมะลิ", 1], ["ร้อยเอ็ด", "อีสาน", "สิบเอ็ดประตูเมืองงาม เรืองนามพระสูงใหญ่ ผ้าไหมสาเกต บุญผะเหวดประเพณี มหาเจดีย์ชัยมงคล งามน่ายลบึงพลาญชัย เขตกว้างไกลทุ่งกุลา โลกลือชาข้าวหอมมะลิ", 1], ["เลย", "อีสาน", "เมืองแห่งทะเลภูเขา สุดหนาวในสยาม ดอกไม้งามสามฤดู ถิ่นที่อยู่อริยสงฆ์ มั่นคงความสะอาด", 1], ["ศรีสะเกษ", "อีสาน", "หลวงพ่อโตคู่บ้าน ถิ่นฐานปราสาทขอม ข้าว หอม กระเทียมดี มีสวนสมเด็จ เขตดงลำดวน หลากล้วนวัฒนธรรม เลิศล้ำสามัคคี", 1], ["สกลนคร", "อีสาน", "พระธาตุเชิงชุมคู่บ้าน พระตำหนักภูพานคู่เมือง งามลือเลื่องหนองหาน แลตระการปราสาทผึ้ง สวยสุดซึ้งสาวภูไท ถิ่นมั่นในพุทธธรรม", 1], ["สุรินทร์", "อีสาน", "สุรินทร์ ถิ่นช้างใหญ่ ผ้าไหมงาม ประคำสวย ร่ำรวยปราสาท ผักกาดหวาน ข้าวสารหอม งามพร้อมวัฒนธรรม", 1], ["หนองคาย", "อีสาน", "วีรกรรมปราบฮ่อ หลวงพ่อพระใส สะพานไทย-ลาว", 1], ["หนองบัวลำภู", "อีสาน", "ศาลสมเด็จพระนเรศวรมหาราช อุทยานแห่งชาติภูเก้า ภูพานคำ แผ่นดินธรรมหลวงปู่ขาว เด่นสกาวถ้ำเอราวัณ นครเขื่อนขันธ์กาบแก้วบัวบาน", 1], ["อำนาจเจริญ", "อีสาน", "พระมงคลมิ่งเมือง แหล่งรุ่งเรืองเจ็ดลุ่มน้ำ งามล้ำถ้ำศักดิ์สิทธิ์ เทพนิมิตพระเหลา เกาะแก่งเขาแสนสวย เลอค่าด้วยผ้าไหม ราษฎร์เลื่อมใสใฝ่ธรรม", 1], ["อุดรธานี", "อีสาน", "กรมหลวงประจักษ์ฯ สร้างเมือง ลือเลื่องแหล่งธรรมะ อารยธรรมห้าพันปี ธานีผ้าหมี่ขิด ธรรมชาติเนรมิตทะเลบัวแดง แรงศรัทธาศรีสุทโธปทุมมาคำชะโนด", 1], ["อุบลราชธานี", "อีสาน", "อุบลเมืองดอกบัวงาม แม่น้ำสองสี มีปลาแซ่บหลาย หาดทรายแก่งหิน ถิ่นไทยนักปราชญ์ ทวยราษฎร์ใฝ่ธรรม งามล้ำเทียนพรรษา ผาแต้มก่อนประวัติศาสตร์ ฉลาดภูมิปัญญาท้องถิ่น ดินแดนอนุสาวรีย์คนดีศรีอุบล", 1], ["กรุงเทพมหานคร", "กลาง", "กรุงเทพฯ ดุจเทพสร้าง เมืองศูนย์กลางการปกครอง วัดวังงามเรืองรอง เมืองหลวงของประเทศไทย", 1], ["กำแพงเพชร", "กลาง", "กรุพระเครื่อง เมืองคนแกร่ง พระแสงฯ ล้ำค่า ศิลาแลงใหญ่ กล้วยไข่หวาน น้ำมันลานกระบือ เลื่องลือมรดกโลก", 1], ["ชัยนาท", "กลาง", "หลวงปู่ศุขลือชา เขื่อนเจ้าพระยาลือชื่อ นามระบือสวนนก ส้มโอดกขาวแตงกวา", 1], ["นครนายก", "กลาง", "นครนายก เมืองในฝันที่ใกล้กรุง ภูเขางาม น้ำตกสวย รวยธรรมชาติ ปราศจากมลพิษ", 1], ["นครปฐม", "กลาง", "ส้มโอหวาน ข้าวสารขาว ลูกสาวงาม ข้าวหลามหวานมัน สนามจันทร์งามล้น พุทธมณฑลคู่ธานี พระปฐมเจดีย์เสียดฟ้า สวยงามตาแม่น้ำท่าจีน", 1], ["นครสวรรค์", "กลาง", "เมืองสี่แคว แห่มังกร พักผ่อนบึงบอระเพ็ด ปลารสเด็ดปากน้ำโพ", 1], ["นนทบุรี", "กลาง", "พระตำหนักสง่างาม ลือนามสวนสมเด็จ เกาะเกร็ดแหล่งดินเผา วัดเก่านามระบือ เลื่องลือทุเรียนนนท์ งามน่ายลศูนย์ราชการ", 1], ["ปทุมธานี", "กลาง", "ถิ่นบัวหลวง เมืองรวงข้าว เชื้อชาวมอญ นครธรรมะ พระตำหนักรวมใจ สดใสเจ้าพระยา ก้าวหน้าอุตสาหกรรม", 1], ["พระนครศรีอยุธยา", "กลาง", "ราชธานีเก่า อู่ข้าวอู่น้ำ เลิศล้ำกานท์กวี คนดีศรีอยุธยา เลอคุณค่ามรดกโลก", 1], ["พิจิตร", "กลาง", "ถิ่นประสูติพระเจ้าเสือ แข่งเรือยาวประเพณี พระเครื่องดีหลวงพ่อเงิน เพลิดเพลินบึงสีไฟ ศูนย์รวมใจหลวงพ่อเพชร รสเด็ดส้มท่าข่อย ข้าวเจ้าอร่อยลือเลื่อง ตำนานเมืองชาละวัน", 1], ["พิษณุโลก", "กลาง", "พระพุทธชินราชงามเลิศ ถิ่นกำเนิดพระนเรศวร สองฝั่งน่านล้วนเรือนแพ หวานฉ่ำแท้กล้วยตาก ถ้ำและน้ำตกหลากตระการตา", 1], ["เพชรบูรณ์", "กลาง", "เมืองมะขามหวาน อุทยานน้ำหนาว ศรีเทพเมืองเก่า เขาค้ออนุสรณ์ นครพ่อขุนผาเมือง", 1], ["ลพบุรี", "กลาง", "วังนารายณ์คู่บ้าน ศาลพระกาฬคู่เมือง ปรางค์สามยอดลือเลื่อง เมืองแห่งดินสอพอง เขื่อนป่าสักชลสิทธิ์เกริกก้อง แผ่นดินทองสมเด็จพระนารายณ์", 1], ["สมุทรปราการ", "กลาง", "ป้อมยุทธนาวี พระเจดีย์กลางน้ำ ฟาร์มจระเข้ใหญ่ งามวิไลเมืองโบราณ สงกรานต์พระประแดง ปลาสลิดแห้งรสดี ประเพณีรับบัว ครบถ้วนทั่วอุตสาหกรรม", 1], ["สมุทรสงคราม", "กลาง", "เมืองหอยหลอด ยอดลิ้นจี่ มีอุทยาน ร.2 แม่กลองไหลผ่าน นมัสการหลวงพ่อบ้านแหลม", 1], ["สมุทรสาคร", "กลาง", "เมืองประมง ดงโรงงาน ลานเกษตร เขตประวัติศาสตร์", 1], ["สระบุรี", "กลาง", "พระพุทธบาทสูงค่า เขื่อนป่าสักชลสิทธิ์ ฐานผลิตอุตสาหกรรม เกษตรนำล้ำแหล่งเที่ยว หนึ่งเดียวกะหรี่ปั๊บนมดี ประเพณีตักบาตรดอกไม้งาม เหลืองอร่ามทุ่งทานตะวัน ลือลั่นเมืองชุมทาง", 1], ["สิงห์บุรี", "กลาง", "ถิ่นวีรชนคนกล้า คู่หล้าพระนอน นามกระฉ่อนช่อนแม่ลา เทศกาลกินปลาประจำปี", 1], ["สุโขทัย", "กลาง", "มรดกโลกล้ำเลิศ กำเนิดลายสือไทย เล่นไฟลอยกระทง ดำรงพุทธศาสนา งามตาผ้าตีนจก สังคโลกทองโบราณ สักการแม่ย่าพ่อขุน รุ่งอรุณแห่งความสุข", 1], ["สุพรรณบุรี", "กลาง", "สุพรรณบุรี เมืองยุทธหัตถี วรรณคดีขึ้นชื่อ เลื่องลือพระเครื่อง รุ่งเรืองเกษตรกรรม สูงล้ำประวัติศาสตร์ แหล่งปราชญ์ศิลปิน ภาษาถิ่นชวนฟัง", 1], ["อ่างทอง", "กลาง", "พระสมเด็จเกษไชโย หลวงพ่อโตองค์ใหญ่ วีรไทยใจกล้า ตุ๊กตาชาววัง โด่งดังจักสาน ถิ่นฐานทำกลอง เมืองสองพระนอน", 1], ["อุทัยธานี", "กลาง", "อุทัยธานี เมืองพระชนกจักรี ปลาแรดรสดี ประเพณีเทโว ส้มโอบ้านน้ำตก มรดกโลกห้วยขาแข้ง แหล่งต้นน้ำสะแกกรัง ตลาดนัดดังโคกระบือ", 1], ["จันทบุรี", "ตะวันออก", "น้ำตกลือเลื่อง เมืองผลไม้ พริกไทยพันธุ์ดี อัญมณีมากเหลือ เสื่อจันทบูร สมบูรณ์ธรรมชาติ สมเด็จพระเจ้าตากสินมหาราช รวมญาติกู้ชาติที่จันทบุรี", 1], ["ฉะเชิงเทรา", "ตะวันออก", "แม่น้ำบางปะกงแหล่งชีวิต พระศักดิ์สิทธิ์หลวงพ่อโสธร พระยาศรีสุนทรปราชญ์ภาษาไทย เขาอ่างฤๅไนป่าสมบูรณ์", 1], ["ชลบุรี", "ตะวันออก", "ทะเลงาม ข้าวหลามอร่อย อ้อยหวาน จักสานดี ประเพณีวิ่งควาย", 1], ["ตราด", "ตะวันออก", "เมืองเกาะครึ่งร้อย พลอยแดงค่าล้ำ ระกำแสนหวาน หลังอานหมาดี ยุทธนาวีเกาะช้าง สุดทางบูรพา", 1], ["ปราจีนบุรี", "ตะวันออก", "ศรีมหาโพธิ์คู่บ้าน ไผ่ตงหวานคู่เมือง ผลไม้ลือเลื่อง เขตเมืองทวารวดี", 1], ["ระยอง", "ตะวันออก", "ผลไม้รสล้ำ อุตสาหกรรมก้าวหน้า น้ำปลารสเด็ด เกาะเสม็ดสวยหรู สุนทรภู่กวีเอก", 1], ["สระแก้ว", "ตะวันออก", "ชายแดนเบื้องบูรพา ป่างามน้ำตกสวย มากด้วยรอยอารยธรรมโบราณ ย่านการค้าไทย-เขมร", 1], ["กาญจนบุรี", "ตะวันตก", "เมืองขุนแผน แคว้นโบราณ ด่านเจดีย์ มณีเมืองกาญจน์ สะพานข้ามแม่น้ำแคว แหล่งแร่ น้ำตก มรดกโลกทุ่งใหญ่นเรศวร", 1], ["ตาก", "ตะวันตก", "ธรรมชาติน่ายล ภูมิพลเขื่อนใหญ่ พระเจ้าตากเกรียงไกร เมืองไม้และป่างาม", 1], ["ประจวบคีรีขันธ์", "ตะวันตก", "เมืองทองเนื้อเก้า มะพร้าวสับปะรด สวยสด หาด เขา ถ้ำ งามล้ำน้ำใจ", 1], ["เพชรบุรี", "ตะวันตก", "เขาวังคู่บ้าน ขนมหวานเมืองพระ เลิศล้ำศิลปะ แดนธรรมะ ทะเลงาม", 1], ["ราชบุรี", "ตะวันตก", "คนสวยโพธาราม คนงามบ้านโป่ง เมืองโอ่งมังกร วัดขนอนหนังใหญ่ ตื่นใจถ้ำงาม ตลาดน้ำดำเนินฯ เพลินค้างคาวร้อยล้าน ย่านยี่สกปลาดี", 1], ["กระบี่", "ใต้", "กระบี่ เมืองน่าอยู่ ผู้คนน่ารัก", 1], ["ชุมพร", "ใต้", "ประตูสู่ภาคใต้ ไหว้เสด็จในกรมฯ ชมไร่กาแฟ แลหาดทรายรี ดีกล้วยเล็บมือ ขึ้นชื่อรังนก", 1], ["ตรัง", "ใต้", "ชาวตรังใจกว้าง สร้างแต่ความดี", 1], ["นครศรีธรรมราช", "ใต้", "เราชาวนครฯ อยู่เมืองพระ มั่นอยู่ในสัจจะศีลธรรม กอปรกรรมดี มีมานะพากเพียร ไม่เบียดเบียนทำอันตรายผู้ใด", 1], ["นราธิวาส", "ใต้", "ทักษิณราชตำหนัก ชนรักศาสนา นราทัศน์เพลินตา ปาโจตรึงใจ แหล่งใหญ่แร่ทอง ลองกองหอมหวาน", 1], ["ปัตตานี", "ใต้", "เมืองงามสามวัฒนธรรม ศูนย์ฮาลาลเลิศล้ำ ชนน้อมนำศรัทธา ถิ่นธรรมชาติงามตา ปัตตานีสันติสุขแดนใต้", 1], ["พังงา", "ใต้", "แร่หมื่นล้าน บ้านกลางน้ำ ถ้ำงามตา ภูผาแปลก แมกไม้จำปูน บริบูรณ์ด้วยทรัพยากร", 1], ["พัทลุง", "ใต้", "เมืองหนังโนราห์ อู่นาข้าว พราวน้ำตก แหล่งนกน้ำ ทะเลสาบงาม เขาอกทะลุ น้ำพุร้อน", 1], ["ภูเก็ต", "ใต้", "ไข่มุกอันดามัน สวรรค์เมืองใต้ หาดทรายสีทอง สองวีรสตรี บารมีหลวงพ่อแช่ม", 1], ["ยะลา", "ใต้", "ใต้สุดสยาม เมืองงามชายแดน", 1], ["ระนอง", "ใต้", "คอคอดกระ ภูเขาหญ้า กาหยูหวาน ธารน้ำแร่ มุกแท้เมืองระนอง", 1], ["สงขลา", "ใต้", "นกน้ำเพลินตา สมิหลาเพลินใจ เมืองใหญ่สองทะเล เสน่ห์สะพานป๋า ศูนย์การค้าแดนใต้", 1], ["สตูล", "ใต้", "สตูล สงบ สะอาด ธรรมชาติบริสุทธิ์", 1], ["สุราษฎร์ธานี", "ใต้", "เมืองร้อยเกาะ เงาะอร่อย หอยใหญ่ ไข่แดง แหล่งธรรมะ", 1]];
+const ALIAS={'นครศรีธรรมราช':['นครฯ'],'อุบลราชธานี':['อุบล'],'กรุงเทพมหานคร':['กรุงเทพฯ','กรุงเทพ'],'พระนครศรีอยุธยา':['อยุธยา'],'กาญจนบุรี':['กาญจน์'],'นนทบุรี':['นนท์'],'นครราชสีมา':['โคราช'],'ร้อยเอ็ด':['ร้อยเอ็ด'],'จันทบุรี':['จันทบูร']};
+const SLOG_TXT=PROV.map(p=>`${p[0]} | ${p[2]} | ${p[1]}`).join('\n');
+const UNV=new Set(PROV.filter(p=>!p[3]).map(p=>p[0]+'|'+p[2]));
+const ORIG=new Set(PROV.map(p=>p[0]+'|'+p[2]));
+const maskP=(q,a)=>[a,...(ALIAS[a]||[])].sort((x,y)=>y.length-x.length).reduce((s,n)=>s.split(n).join('____'),q);
+
+const REBUS=[['🐔💎','ไก่ได้พลอย'],['🐸🥥','กบในกะลา'],['🎻🐃','สีซอให้ควายฟัง'],['🐄💨 ➡️ 🚧','วัวหายล้อมคอก'],['🏃🐯 ➡️ 🐊','หนีเสือปะจระเข้'],['🐘🏇🦗','ขี่ช้างจับตั๊กแตน'],['🍯💧','น้ำผึ้งหยดเดียว'],['🐱❌ 🐭🎉','แมวไม่อยู่ หนูร่าเริง'],['🙌🐟🐟','จับปลาสองมือ'],['🐯🙈💅','เสือซ่อนเล็บ'],['🪡🔍🌊','งมเข็มในมหาสมุทร'],['🙏✨🔙','ปิดทองหลังพระ'],['🐘💀🪷','ช้างตายทั้งตัวเอาใบบัวปิด'],['🫸🥣⛰️','เข็นครกขึ้นภูเขา'],['💧⬆️🏃🥄','น้ำขึ้นให้รีบตัก'],['🐕🗣️🍂','หมาเห่าใบตองแห้ง'],['🔨🐍🦴','ตีงูให้หลังหัก'],['🐸👑','คางคกขึ้นวอ'],['🌳🏖️','ไม้ใกล้ฝั่ง'],['🔥🏠🚫🚪','ไฟในอย่านำออก'],['🎯🐦🐦','ยิงปืนนัดเดียวได้นกสองตัว'],['🖐️🌊🌊🌊🌊🌊','ชักแม่น้ำทั้งห้า'],['👨‍🏫🐊🏊','สอนจระเข้ว่ายน้ำ'],['🥚💥🪨','เอาไข่ไปกระทบหิน'],['🐔👀🦶🐍','ไก่เห็นตีนงู งูเห็นนมไก่']];
+
+const WORDS={
+'สัตว์':'ช้าง ลิง จระเข้ ยีราฟ จิงโจ้ เพนกวิน ไก่ งู กบ ปู แมว หมา ม้า กระต่าย นกฮูก ปลาหมึก ผีเสื้อ เต่า หมี ควาย',
+'อาชีพ':'ตำรวจ หมอฟัน พ่อครัว นักบิน ครู ช่างตัดผม นักมวย วินมอเตอร์ไซค์ พนักงานเสิร์ฟ นักร้อง ชาวนา ช่างภาพ นักดับเพลิง พยาบาล ยูทูบเบอร์ แคชเชียร์ ช่างไฟ นักฟุตบอล ไกด์ หมอดู',
+'อาหาร':'ส้มตำ ต้มยำกุ้ง ข้าวมันไก่ ผัดไทย หมูกระทะ ไอศกรีม ทุเรียน ข้าวเหนียวมะม่วง ชาบู ซูชิ ก๋วยเตี๋ยว ไข่เจียว บะหมี่กึ่งสำเร็จรูป ข้าวเหนียวหมูปิ้ง ลูกชิ้นปิ้ง ป๊อปคอร์น พิซซ่า กล้วยทอด ปาท่องโก๋ แตงโม',
+'กีฬา':'ฟุตบอล มวยไทย ว่ายน้ำ แบดมินตัน โบว์ลิ่ง กอล์ฟ ตะกร้อ ยิงธนู ยกน้ำหนัก ปิงปอง วิ่งผลัด กระโดดเชือก โยคะ ปั่นจักรยาน โต้คลื่น สเก็ตบอร์ด',
+'ท่าทาง':'แปรงฟัน ตกปลา เซลฟี่ ขับรถติด รีดผ้า ร้องคาราโอเกะ กางเต็นท์ พายเรือ ทำกับข้าว จาม เดินแบบ ล้างจาน ชงกาแฟ เต้นแอโรบิก ตื่นสาย ขี่ม้า ดำน้ำ ปีนเขา ถ่ายรูปหมู่ ตบยุง',
+'สิ่งของ':'ร่ม ไดร์เป่าผม พัดลม ไม้กวาด รีโมททีวี กระเป๋าเดินทาง แว่นกันแดด หม้อหุงข้าว ห่วงยาง ช้อนส้อม โทรศัพท์มือถือ นาฬิกาปลุก ไฟฉาย หมอน เครื่องซักผ้า กีตาร์'};
+
+const WHEEL={'บทลงโทษ':'ร้องเพลง 1 ท่อน\nเต้นท่าไก่ 10 วิ\nเล่ามุกตลก 1 มุก\nทำหน้าตลก ให้ถ่ายรูป\nพูดชมคนข้างๆ 3 ข้อ\nเลียนเสียงสัตว์ 3 ชนิด\nเดินแบบรอบวง\nรอด! ไม่ต้องทำอะไร','รางวัล':'+1 คะแนน\n+2 คะแนน\n+3 คะแนน\nเลือกทีมโดนลงโทษ\nขอข้ามได้ 1 ครั้ง\nเสียดาย ไม่ได้อะไร'};
+
+function svgURI(s){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}
+const SAMPLE_PICS=[
+ {id:'s1',ans:'แตงโม',img:svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="600" height="400" fill="#bfe9ff"/><path d="M50 120 A250 250 0 0 0 550 120Z" fill="#1f8a3a"/><path d="M78 120 A222 222 0 0 0 522 120Z" fill="#c9f2b5"/><path d="M98 120 A202 202 0 0 0 502 120Z" fill="#ff4b5c"/>${[[200,170],[260,210],[330,200],[400,170],[300,260],[230,240],[370,250],[300,160]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="12" fill="#2b1a1a"/>`).join('')}</svg>`)},
+ {id:'s2',ans:'ธงชาติไทย',img:svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="600" height="400" fill="#a51931"/><rect y="66.7" width="600" height="266.6" fill="#f4f5f8"/><rect y="133.3" width="600" height="133.4" fill="#2d2a4a"/></svg>`)}];
+
+/* ---------- เก็บข้อมูลในเครื่อง (IndexedDB) ---------- */
+const DB={db:null,
+ open(){return new Promise(r=>{try{const q=indexedDB.open('ftgp',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})},
+ get(k){return new Promise(r=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}})},
+ set(k,v){try{this.db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}};
+let S={title:'Family Trip Game Party 🎉',sub:'เกมรวมฮา ทริปประจำปี · สะสมคะแนน',mode:'team',teams:[{n:'ทีมแดง',s:0},{n:'ทีมน้ำเงิน',s:0},{n:'ทีมเขียว',s:0},{n:'ทีมเหลือง',s:0}],solo:[1,2,3,4,5,6].map(i=>({n:'ผู้เล่น '+i,s:0})),pin:'',hide:[],bingo:{min:1,max:75,drawn:[],auto:5,speak:true},slog:SLOG_TXT,slogV:3,slogSel:null,pics:SAMPLE_PICS,rebus:REBUS.map(([q,a])=>({id:uid(),q,a})),songs:[],wheel:WHEEL['บทลงโทษ'],set:{n:10,sec:30,psec:30,csec:60,ord:'rand',cats:['สัตว์','อาชีพ','อาหาร']}};
+const DEF0=JSON.stringify(S);
+let svT;const save=()=>{clearTimeout(svT);svT=setTimeout(()=>DB.set('state',S),300)};
+
+/* ---------- ทีม & ตา ---------- */
+const G={turn:0,view:''};
+const PL=()=>S.mode==='solo'?S.solo:S.teams;
+const UL=()=>S.mode==='solo'?'ผู้เล่น':'ทีม';
+const T=()=>PL()[G.turn%PL().length];
+const hsh=x=>{let h=5381;for(const c of String(x))h=((h<<5)+h+c.charCodeAt(0))|0;return 'h'+h};
+const adm=()=>!S.pin||G.admin;
+const modeHTML=()=>`<div class="modesw adm"><span>เล่นแบบ</span><button data-a="mode" data-m="team" class="${S.mode!=='solo'?'on':''}">👥 เป็นทีม</button><button data-a="mode" data-m="solo" class="${S.mode==='solo'?'on':''}">🙋 เดี่ยว</button><span class="note">${PL().length} ${UL()} · <a href="#" data-a="go" data-v="teams">แก้รายชื่อ</a></span></div>`;
+const secOpts=(cur,arr)=>[0,...arr].map(x=>`<option value="${x}" ${x===cur?'selected':''}>${x?x+' วินาที':'⏱ ไม่จับเวลา'}</option>`).join('');
+const col=i=>COLS[i%COLS.length];
+function nextTurn(){G.turn=(G.turn+1)%PL().length;renderScores();const w=$('#who');if(w){w.textContent=T().n;w.style.background=col(G.turn)}}
+function addScore(i,p){PL()[i].s+=p;save();renderScores()}
+function renderScores(){$('#scores .in').innerHTML=`<span class="mtag">${S.mode==='solo'?'🙋 เดี่ยว':'👥 ทีม'}</span>`+PL().map((t,i)=>`<div class="team ${i===G.turn?'on':''}" data-a="setturn" data-i="${i}" title="กดเพื่อเลือกตา"><span class="dot" style="background:${col(i)}"></span><span>${esc(t.n)}</span><b>${t.s}</b><button class="adm" data-a="sc" data-i="${i}" data-d="-1" aria-label="ลบคะแนน">−</button><button class="adm" data-a="sc" data-i="${i}" data-d="1" aria-label="เพิ่มคะแนน">+</button></div>`).join('')}
+
+/* ---------- เสียง / แจ้งเตือน ---------- */
+let AC;function beep(f,d,v=.2){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.22),i*110));
+const buzz=()=>{beep(180,.35,.3);setTimeout(()=>beep(140,.4,.3),160)};
+let flT;function flash(t){const f=$('#flash');f.textContent=t;f.classList.add('show');clearTimeout(flT);flT=setTimeout(()=>f.classList.remove('show'),1500)}
+
+/* ---------- ตัวจับเวลา ---------- */
+const TM={left:0,tot:0,act:false,paused:false,h:0,onEnd:null};
+function tStart(sec,onEnd){tStop();Object.assign(TM,{tot:sec,left:sec,onEnd,act:true,paused:false});TM.h=setInterval(tick,1000);tDraw()}
+function tStop(){clearInterval(TM.h);TM.act=false;tDraw()}
+function tick(){if(TM.paused)return;TM.left--;if(TM.left>0&&TM.left<=5)beep(880,.08);tDraw();if(TM.left<=0){tStop();buzz();TM.onEnd&&TM.onEnd()}}
+function tPause(){if(G.view==='song'&&G.s){A.sPause();return}if(!TM.act)return;TM.paused=!TM.paused;const a=$('#aud');if(TM.paused&&!a.paused)a.pause();tDraw();flash(TM.paused?'⏸ พักเกม':'▶ เล่นต่อ')}
+function tDraw(){const c=$('#clk');if(c){c.textContent=TM.left;c.parentElement.style.setProperty('--p',TM.tot?TM.left/TM.tot:0);c.classList.toggle('warn',TM.act&&TM.left<=5)}const p=$('#pauseBtn');if(p)p.textContent=TM.paused?'▶ เล่นต่อ':'⏸ พัก'}
+function turnTimer(sec){if(!sec){tStop();TM.left='∞';TM.tot=0;tDraw();return}tStart(sec,()=>{const prev=T().n;nextTurn();flash(`⏰ หมดเวลา! ${prev} → ต่อที่ ${T().n}`);turnTimer(sec)})}
+const turnHTML=()=>`<div class="turnbox"><div class="who">ตาของ <b id="who" style="background:${col(G.turn)}">${esc(T().n)}</b></div><div class="clock"><span id="clk">${TM.left}</span></div></div>`;
+
+/* ---------- ไฟล์ภาพ ---------- */
+function fileToImg(f,max=1280){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(f)})}
+
+/* ---------- หน้าแรก ---------- */
+const CARDS=[
+ ['slogan','🗺️','ทายคำขวัญจังหวัด','อ่านคำขวัญ แล้วทายว่าเป็นจังหวัดอะไร ตอบผิดหรือหมดเวลา ส่งต่อทีมถัดไปจนกว่าจะมีคนถูก','#ff3b5c'],
+ ['pic','🧩','เปิดภาพ 30 ช่อง','เปิดทีละช่องแล้วทาย ยิ่งเปิดน้อยยิ่งได้คะแนนเยอะ Admin อัปโหลดภาพเองได้','#2f7bff'],
+ ['song','🎤','ร้องเพลงคาราโอเกะ','หันหลังให้จอ พอถึงท่อนฮุกเสียงนักร้องหาย เหลือแต่ดนตรี ต้องร้องต่อให้ถูกจนจบท่อน','#9b5cff'],
+ ['rebus','🤔','ทายสำนวนจากภาพปริศนา','ดูอีโมจิหรือรูปปริศนา แล้วทายสำนวน/คำ เพิ่มปริศนาเองได้','#f5a700'],
+ ['chara','🙊','ใบ้คำ ห้ามพูด!','ทีมละ 60 วินาที ตัวแทนทำท่าใบ้ เพื่อนในทีมทายให้ได้มากที่สุด','#14b86a','เกมแนะนำ'],
+ ['wheel','🎡','วงล้อสุ่มลงโทษ/รางวัล','หมุนวงล้อเลือกบทลงโทษ รางวัล หรือสุ่มคนขึ้นเล่น แก้รายการเองได้','#ff7a1a','เกมแนะนำ'],
+ ['bingo','🎱','บิงโก สุ่มเลข','ตั้งช่วงเลขเองได้ เช่น 1-100 สุ่มทีละเลขหรือสุ่มอัตโนมัติไปเรื่อยๆ มีกระดานโชว์เลขที่ออกแล้ว','#e84393','ใหม่']];
+function vHome(){return `${!S.pin?`<div class="panel adm" style="border:2px dashed var(--pk)">🔐 ยังไม่ได้ตั้งรหัส Admin — ตอนนี้ทุกคนแก้ไขได้ทุกอย่าง · <a href="#" data-a="go" data-v="admin">ตั้งรหัส Admin</a></div>`:''}<div class="grid">${CARDS.filter(c=>!S.hide.includes(c[0])).map(([v,ic,t,d,c,tag])=>`<button class="gcard" data-a="go" data-v="${v}" style="background:${c}">${tag?`<span class="tag">${tag}</span>`:''}<span class="ic">${ic}</span><h3>${t}</h3><p>${d}</p></button>`).join('')}</div>
+<div class="panel" style="margin-top:18px"><h3 style="margin:0 0 6px">💡 ไอเดียเพิ่มความฮา</h3><p class="note" style="margin:0">• <b>ใครเอ่ยตอนเด็ก</b> — ขอรูปวัยเด็กของสมาชิกมาใส่ในเกม “เปิดภาพ 30 ช่อง” แล้วให้ทายว่าใคร (ฮามาก!)<br>• ทีมที่แพ้แต่ละเกม ไปหมุน <b>วงล้อลงโทษ</b> · ทีมชนะหมุน <b>วงล้อรางวัล</b><br>• กดชื่อบนแถบม่วงเพื่อเลือกว่าใครเริ่มก่อน · Admin ปรับคะแนนด้วยปุ่ม + / − ได้ตลอด · ทุกเกมเล่นได้ทั้งแบบทีมและแบบเดี่ยว</p></div>`}
+
+/* ---------- จัดทีม ---------- */
+function vTeams(){const L=PL(),solo=S.mode==='solo';return `<div class="bar"><h2>👥 ผู้เล่น / ทีม & คะแนน</h2><button data-a="home">← กลับหน้าเกม</button></div>
+${modeHTML()}
+<div class="panel adm"><label>${solo?'รายชื่อผู้เล่น (บรรทัดละ 1 คน)':'รายชื่อทีม (บรรทัดละ 1 ทีม)'}<textarea id="names" rows="8">${esc(L.map(t=>t.n).join('\n'))}</textarea></label><div class="ctl"><button class="primary" data-a="namesSave">💾 บันทึกรายชื่อ</button><button data-a="resetScore">↺ ล้างคะแนน${UL()}ทั้งหมด</button></div><p class="note">ชื่อเดิมคะแนนเดิมยังอยู่ · โหมดทีมและโหมดเดี่ยวเก็บรายชื่อและคะแนนแยกกัน สลับไปมาได้</p></div>
+${rankHTML()}`}
+function rankHTML(){const r=PL().map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s);return `<div class="stage"><div class="end">🏆 อันดับคะแนนรวม</div><div class="rank">${r.map((t,k)=>`<div><span>${['🥇','🥈','🥉'][k]||'#'+(k+1)} ${esc(t.n)}</span><b>${t.s}</b></div>`).join('')}</div></div>`}
+
+/* ---------- เกมแบบถาม-ตอบ (คำขวัญ / ปริศนา) ---------- */
+const parseSlog=()=>S.slog.split('\n').map(l=>l.split('|')).filter(p=>p.length>1&&p[0].trim()).map(([a,q,r])=>({a:a.trim(),q:(q||'').trim(),r:(r||'').trim()}));
+const QG={
+ slogan:{t:'🗺️ ทายคำขวัญจังหวัด',items:parseSlog,pts:1,show:it=>`<div class="meta">คำขวัญประจำจังหวัด</div><div class="q">“${esc(maskP(it.q,it.a))}”</div>`,hint:it=>`${it.r?'ภาค'+esc(it.r)+' · ':''}ขึ้นต้นด้วย “${esc([...it.a][0])}” · ${[...it.a].length} ตัวอักษร`},
+ rebus:{t:'🤔 ทายสำนวนจากภาพปริศนา',items:()=>S.rebus,pts:1,show:it=>it.img?`<img src="${esc(it.img)}" alt="ภาพปริศนา" style="max-width:100%;max-height:52vh;margin:auto;border-radius:14px">`:`<div class="emo">${esc(it.q)}</div>`,hint:it=>`${it.a.trim().split(/\s+/).length>1?'มี '+it.a.trim().split(/\s+/).length+' วรรค · ':''}${[...it.a.replace(/\s/g,'')].length} ตัวอักษร · ขึ้นต้นด้วย “${esc([...it.a][0])}”`}};
+const selSlog=()=>{const all=parseSlog();if(!S.slogSel)return all;const set=new Set(S.slogSel);return all.filter(x=>set.has(x.a))};
+function vQuizSetup(k){const g=QG[k],pool=k==='slogan'?selSlog():g.items(),n=pool.length;return `<div class="bar"><h2>${g.t}</h2><button data-a="home">← หน้าเกม</button></div>
+${modeHTML()}
+<div class="panel"><div class="row"><label>จำนวนข้อ (สูงสุด ${n})<input id="qn" type="number" min="1" max="${n}" value="${Math.min(S.set.n,n)||n}" inputmode="numeric"></label>
+<label>เวลาตอบต่อ${UL()}<select id="qs">${secOpts(S.set.sec,[10,15,20,30,45,60,90])}</select></label>
+<label>ลำดับโจทย์<select id="qo"><option value="rand" ${S.set.ord!=='seq'?'selected':''}>สุ่ม</option><option value="seq" ${S.set.ord==='seq'?'selected':''}>ตามลำดับรายการ</option></select></label>
+<button class="primary" data-a="qstart" ${n?'':'disabled'}>▶ เริ่มเกม</button></div>
+<p class="note">กติกา: ${UL()}ที่ได้ตาตอบ · ตอบผิด${S.set.sec?'หรือหมดเวลา ':''}ส่งต่อ${UL()}ถัดไป วนจนกว่าจะมีคนตอบถูก · ข้อใหม่เริ่มที่${UL()}ถัดไป${k==='slogan'?` · โจทย์ที่เลือกไว้ <b id="selCnt">${n}</b> จังหวัด`:''}</p></div>
+${k==='slogan'?slogAdmin():rebusAdmin()}`}
+function slogAdmin(){const all=parseSlog(),sel=S.slogSel?new Set(S.slogSel):null,regs=[...new Set(all.map(x=>x.r||'อื่นๆ'))];return `<details class="panel adm" open><summary><b>📋 Admin: เลือกโจทย์ (${all.length} จังหวัด)</b></summary>
+<div class="ctl"><button data-a="slAll">✅ เลือกทั้งหมด</button><button data-a="slNone">⬜ ไม่เลือกเลย</button>${regs.map(r=>`<button data-a="slReg" data-r="${esc(r)}">ภาค${esc(r)}</button>`).join('')}</div>
+${regs.map(r=>`<h4 style="margin:14px 0 6px">ภาค${esc(r)}</h4><div class="sllist">${all.filter(x=>(x.r||'อื่นๆ')===r).map(x=>`<label class="slit"><input type="checkbox" class="slsel" data-n="${esc(x.a)}" ${!sel||sel.has(x.a)?'checked':''}><span><b>${esc(x.a)}</b>${!ORIG.has(x.a+'|'+x.q)?' <span class="warn" title="แก้ไขเอง ไม่ตรงกับวิกิพีเดีย">⚠️</span>':''}<br><span class="note">${esc(x.q)}</span></span></label>`).join('')}</div>`).join('')}
+<p class="note">คำขวัญจากวิกิพีเดีย “รายการคำขวัญประจำจังหวัดของไทย” · ตอนเล่น ชื่อจังหวัดที่อยู่ในคำขวัญจะถูกซ่อนเป็น ____ ให้เอง · ⚠️ จะขึ้นเฉพาะคำขวัญที่แก้ไขเองแล้วไม่ตรงกับต้นฉบับ</p></details>
+<details class="panel adm"><summary><b>✏️ Admin: แก้ไข/เพิ่มคำขวัญ</b></summary><p class="note">บรรทัดละ 1 จังหวัด รูปแบบ <code>จังหวัด | คำขวัญ | ภาค</code></p><textarea id="slogTxt" rows="14">${esc(S.slog)}</textarea><div class="ctl"><button data-a="slogSave">💾 บันทึก</button><button data-a="slogReset">↺ คืนค่าเริ่มต้น 77 จังหวัด</button></div></details>`}
+function rebusAdmin(){return `<details class="panel adm"><summary><b>⚙️ Admin: จัดการปริศนา (${S.rebus.length} ข้อ)</b></summary>
+<div class="row" style="margin-top:10px"><label>ปริศนาแบบอีโมจิ/ข้อความ<input id="rbQ" placeholder="เช่น 🐟🌊🏠"></label><label>หรืออัปโหลดรูปปริศนา<input id="rbF" type="file" accept="image/*"></label><label>คำตอบ<input id="rbA" placeholder="เช่น ปลาในน้ำ"></label><button data-a="rbAdd">➕ เพิ่ม</button></div>
+<div class="list" style="margin-top:12px">${S.rebus.map(r=>`<div class="item">${r.img?`<img src="${esc(r.img)}" alt="">`:`<span style="font-size:28px">${esc(r.q)}</span>`}<span class="t">${esc(r.a)}</span><button data-a="rbDel" data-id="${r.id}" aria-label="ลบ">🗑</button></div>`).join('')}</div>
+<div class="ctl"><button data-a="rbReset">↺ คืนปริศนาตั้งต้น</button></div></details>`}
+function qStart(k){const pool=k==='slogan'?selSlog():QG[k].items(),n=Math.max(1,Math.min(pool.length,+($('#qn')?.value||S.set.n))),sec=+($('#qs')?.value??S.set.sec),ord=$('#qo')?.value||S.set.ord;if(!pool.length){flash('ยังไม่ได้เลือกโจทย์');return}S.set.n=n;S.set.sec=sec;S.set.ord=ord;save();G.q={k,list:(ord==='seq'?pool:shuffle(pool)).slice(0,n),i:0,done:false,hint:false};render();turnTimer(sec)}
+function vQuizPlay(){const q=G.q,g=QG[q.k],it=q.list[q.i];return `<div class="bar"><h2>${g.t}</h2><span class="note" style="font-size:18px">ข้อ ${q.i+1} / ${q.list.length}</span><button data-a="restart">↺ เริ่มใหม่</button><button data-a="quit">✕ ออก</button></div>
+${turnHTML()}<div class="stage">${g.show(it)}${q.hint&&!q.done?`<div class="meta" style="font-size:18px">💡 ${g.hint(it)}</div>`:''}${q.done?`<div class="ans">${esc(it.a)}</div>`:''}</div>
+<div class="ctl">${q.done?`<button class="primary" data-a="next" style="flex:1">${q.i+1<q.list.length?'⏭ ข้อต่อไป':'🏁 ดูสรุปผล'}</button>`:`<button class="ok" data-a="right">✔ ตอบถูก +${g.pts}</button><button class="no" data-a="wrong">✘ ผิด / ส่งต่อ</button><button data-a="pause" id="pauseBtn">⏸ พัก</button><button data-a="hint">💡 ใบ้</button><button data-a="reveal">👁 เฉลย (ไม่ได้คะแนน)</button>`}</div>`}
+const QA={
+ right(){const q=G.q;if(q.done)return;tStop();addScore(G.turn,QG[q.k].pts);fanfare();flash(`🎉 ${T().n} ถูกต้อง! +${QG[q.k].pts}`);q.done=true;render()},
+ wrong(){if(G.q.done)return;buzz();const p=T().n;nextTurn();flash(`✘ ${p} ผิด → ${T().n}`);turnTimer(S.set.sec)},
+ reveal(){tStop();G.q.done=true;render()},
+ hint(){G.q.hint=true;render()},
+ next(){const q=G.q;q.i++;q.done=false;q.hint=false;if(q.i>=q.list.length){tStop();G.q.end=true;render();return}nextTurn();render();turnTimer(S.set.sec)},
+ restart(){qStart(G.q.k)}};
+const endHTML=t=>`<div class="bar"><h2>🏁 จบเกม ${t}</h2><button data-a="home">← หน้าเกม</button></div>${rankHTML()}`;
+
+/* ---------- เปิดภาพ 30 ช่อง ---------- */
+function vPicSetup(){return `<div class="bar"><h2>🧩 เปิดภาพ 30 ช่อง</h2><button data-a="home">← หน้าเกม</button></div>
+${modeHTML()}<div class="panel"><div class="row"><label>เวลาตอบต่อ${UL()}<select id="qs">${secOpts(S.set.psec,[10,15,20,30,45,60])}</select></label><button class="primary" data-a="pStart" ${S.pics.length?'':'disabled'}>▶ เริ่มเกม (${S.pics.length} ภาพ)</button></div>
+<p class="note">กติกา: ทีมที่ได้ตาเลือกเปิด 1 ช่อง แล้วตอบ · ผิดหรือหมดเวลา ทีมถัดไปเปิดช่องเพิ่มแล้วตอบต่อ · คะแนน = 6 เมื่อเปิด ≤ 5 ช่อง แล้วลดลงเรื่อยๆ ขั้นต่ำ 1</p></div>
+<div class="panel adm"><h3 style="margin:0 0 8px">⚙️ Admin: อัปโหลดภาพ + ใส่คำตอบ</h3><div class="row"><label>เลือกภาพ (เลือกหลายภาพได้)<input id="pF" type="file" accept="image/*" multiple></label><label>คำตอบ (ถ้าเลือกหลายภาพ ใส่คำตอบทีหลังในรายการได้)<input id="pA" placeholder="เช่น ภูเขาไฟฟูจิ"></label><button data-a="pAdd">➕ เพิ่มภาพ</button></div>
+<div class="list" style="margin-top:12px">${S.pics.map(p=>`<div class="item"><img src="${esc(p.img)}" alt=""><input class="t pans" id="pa${p.id}" data-id="${p.id}" value="${esc(p.ans)}" placeholder="ใส่คำตอบ" aria-label="คำตอบ"><button data-a="pDel" data-id="${p.id}" aria-label="ลบ">🗑</button></div>`).join('')}</div>
+<p class="note">ภาพแตงโม และธงชาติ เป็นภาพตัวอย่าง ลบได้ · ภาพเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น</p></div>`}
+const ptsPic=()=>{const o=G.p.open.size;return o<=5?6:Math.max(1,6-Math.ceil((o-5)/5))};
+function vPicPlay(){const p=G.p,it=p.list[p.i];return `<div class="bar"><h2>🧩 เปิดภาพ 30 ช่อง</h2><span class="note" style="font-size:18px">ภาพ ${p.i+1} / ${p.list.length} · เปิดแล้ว ${p.open.size} ช่อง · ข้อนี้ได้ <b style="color:var(--pk)">${ptsPic()}</b> คะแนน</span><button data-a="quit">✕ ออก</button></div>
+${turnHTML()}<div class="board"><img src="${esc(it.img)}" alt="ภาพปริศนา"><div class="tiles">${Array.from({length:30},(_,i)=>`<button data-a="tile" data-i="${i}" class="${p.open.has(i)||p.done?'op':''}">${i+1}</button>`).join('')}</div></div>
+${p.done?`<div class="stage" style="margin-top:14px;min-height:0"><div class="ans">${esc(it.ans||'(ไม่ได้ใส่คำตอบ)')}</div></div>`:''}
+<div class="ctl">${p.done?`<button class="primary" data-a="pNext" style="flex:1">${p.i+1<p.list.length?'⏭ ภาพต่อไป':'🏁 ดูสรุปผล'}</button>`:`<button class="ok" data-a="pRight">✔ ตอบถูก</button><button class="no" data-a="pWrong">✘ ผิด / ส่งต่อ</button><button data-a="pause" id="pauseBtn">⏸ พัก</button><button data-a="pReveal">👁 เฉลยภาพ</button>`}</div>`}
+
+/* ---------- ร้องเพลงคาราโอเกะ: เนื้อขึ้นตามเพลง + ตัดเสียงนักร้องตรงฮุก ---------- */
+const ytId=u=>{const m=String(u||'').match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:''};
+const toSec=v=>{v=String(v||'').trim();if(!v)return 0;if(v.includes(':')){const [m,s]=v.split(':');return (+m||0)*60+(+s||0)}return +v||0};
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const YT_OK=!location.href.startsWith('about:');
+const sYt=s=>ytId(s.yt||s.link);
+let ytP=null;function ytApi(){if(ytP)return ytP;ytP=new Promise((res,rej)=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=()=>res();const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>rej();document.head.appendChild(sc);setTimeout(()=>rej(),9000)});ytP.catch(()=>{ytP=null});return ytP}
+const parseL=(txt,a,b)=>{const L=String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);return m?{t:+m[1]*60+(+m[2]),x:m[3]}:{t:null,x:l}});const n=L.length;L.forEach((l,i)=>{if(l.t==null)l.t=a+(b-a)*i/Math.max(1,n)});return L};
+const clean=txt=>String(txt||'').split('\n').map(l=>l.trim().replace(/^\[\d+:\d+(?:\.\d+)?\]\s*/,'')).filter(Boolean);
+function lyricsOf(s){const end=s.hookEnd||s.stop+30;return [...parseL(s.pre,s.start,s.stop).map(l=>({...l,h:0})),...parseL(s.hook,s.stop,end).map(l=>({...l,h:1}))].sort((a,b)=>a.t-b.t)}
+const stamp=t=>`[${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}]`;
+function songForm(){const e=S.songs.find(s=>s.id===G.edit)||{},v=x=>esc(x??'');return `<div class="panel" id="songForm"><h3 style="margin:0 0 8px">⚙️ Admin: ${e.id?'แก้ไขเพลง “'+v(e.title)+'”':'เพิ่มเพลง'}</h3>
+<div class="row"><label>ชื่อเพลง<input id="s_t" value="${v(e.title)}"></label><label>ศิลปิน<input id="s_ar" value="${v(e.artist)}"></label></div>
+<h4 style="margin:14px 0 4px">แหล่งเพลง: แบบ A ไฟล์เพลง (เล่นได้ใน claude.ai)</h4>
+<div class="row"><label>ไฟล์ต้นฉบับ มีเสียงร้อง (MP3/M4A/MP4)${e.audio?' ✅ มีแล้ว':''}<input id="s_f" type="file" accept="audio/*,video/mp4"></label><label>ไฟล์ดนตรีล้วน/คาราโอเกะ (ไม่บังคับ)${e.inst?' ✅ มีแล้ว':''}<input id="s_f2" type="file" accept="audio/*,video/mp4"></label></div>
+<h4 style="margin:14px 0 4px">แหล่งเพลง: แบบ B YouTube (ใช้ได้เมื่อเปิดไฟล์แอปจากเว็บโฮสต์ ไม่ใช่ใน claude.ai)</h4>
+<div class="row"><label>ลิงก์ YouTube ต้นฉบับ (มีเสียงร้อง)<input id="s_y" value="${v(e.yt||e.link)}" placeholder="https://www.youtube.com/watch?v=..."></label><label>ลิงก์ YouTube เวอร์ชันคาราโอเกะ (ไม่บังคับ)<input id="s_yk" value="${v(e.ytk)}"></label><label style="flex:0 1 170px">คาราโอเกะเร็ว/ช้ากว่า (วินาที)<input id="s_ko" value="${v(e.koff||0)}" inputmode="decimal"></label></div>
+<p class="note" style="margin:4px 0 0">ไม่มีเวอร์ชันคาราโอเกะ = ถึงฮุกแล้วเสียงจะเงียบทั้งหมด ให้ร้องเปล่า · มีไฟล์ดนตรีล้วนหรือคลิปคาราโอเกะ = เสียงร้องหาย เหลือดนตรี</p>
+<h4 style="margin:14px 0 4px">ช่วงเวลา (นาที:วินาที)</h4>
+<div class="row"><label>เริ่มเล่นที่<input id="s_s" value="${e.id?fmt(e.start):''}" placeholder="0:00"></label><label>ตัดเสียงร้องที่ (เริ่มท่อนร้องเอง)<input id="s_h" value="${e.id?fmt(e.stop):''}" placeholder="1:05"></label><label>หยุดเพลงที่<input id="s_e" value="${e.hookEnd?fmt(e.hookEnd):''}" placeholder="1:35"></label></div>
+<h4 style="margin:14px 0 4px">เนื้อร้อง (บรรทัดละ 1 ท่อน)</h4>
+<div class="row"><label>ก่อนตัดเสียง (สีฟ้า)<textarea id="s_l1" rows="6">${v(e.pre)}</textarea></label><label>ท่อนร้องเอง (สีชมพู)<textarea id="s_l2" rows="6">${v(e.hook)}</textarea></label></div>
+<p class="note" style="margin:4px 0 0">ให้เนื้อขึ้นตรงเพลง: บันทึกเพลงก่อน แล้วกด ▶ เล่น → <b>⏱ จับจังหวะเนื้อร้อง</b> ฟังเพลงแล้วกดตามทีละบรรทัด หรือพิมพ์เวลาหน้าบรรทัดเอง เช่น <code>[1:05.5] ไม่ต้องพาใครมาเย้ยก็ได้</code></p>
+<div class="ctl"><button class="primary" data-a="sAdd">💾 ${e.id?'บันทึกการแก้ไข':'บันทึกเพลง'}</button>${e.id?'<button data-a="sCancel">ยกเลิกแก้ไข</button>':''}</div></div>`}
+function vSongSetup(){return `<div class="bar"><h2>🎤 ร้องเพลงคาราโอเกะ</h2><button data-a="home">← หน้าเกม</button></div>${modeHTML()}
+<div class="panel"><p style="margin-top:0"><b>วิธีเล่น:</b> ผู้แข่งขันยืนหันหลังให้จอ · เพลงเล่นพร้อมเนื้อร้องขึ้นสีตามจังหวะ · ถึงท่อนฮุก เสียงนักร้องหาย เหลือแต่ดนตรี ผู้แข่งขันต้องร้องต่อให้ถูกจนจบ · ผู้ชมดูเนื้อสีชมพูบนจอแล้วช่วยตัดสิน</p>
+<div class="list">${S.songs.length?S.songs.map(s=>{const ok=s.audio||(sYt(s)&&YT_OK);return `<div class="item"><span style="font-size:28px">${s.audio?'🎵':'▶️'}</span><span class="t"><b>${esc(s.title)}</b> ${s.artist?'— '+esc(s.artist):''}<br><span class="note">เริ่ม ${fmt(s.start)} · ตัดเสียง ${fmt(s.stop)} · หยุด ${s.hookEnd?fmt(s.hookEnd):'ท้ายเพลง'} · ${/\[\d/.test(s.pre+s.hook)?'✅ จับจังหวะเนื้อแล้ว':'⏱ ยังไม่จับจังหวะเนื้อ'}${ok?'':' · <b style="color:var(--no)">⚠️ เพลงจาก YouTube เล่นใน claude.ai ไม่ได้ ใส่ไฟล์เพลงแทน</b>'}</span></span><button class="primary" data-a="sPlay" data-id="${s.id}" style="font-size:16px;min-height:46px">▶ เล่น</button><button class="adm" data-a="sEdit" data-id="${s.id}" aria-label="แก้ไข">✏️</button><button class="adm" data-a="sDel" data-id="${s.id}" aria-label="ลบ">🗑</button></div>`}).join(''):'<p class="note">ยังไม่มีเพลง เพิ่มเพลงด้านล่างได้เลย</p>'}</div></div>
+${adm()?songForm():''}`}
+function vSongPlay(){const s=G.s.song,yt=!s.audio&&sYt(s);return `<div class="bar"><h2>🎤 ${esc(s.title)}${s.artist?` <span class="note" style="font-size:20px">${esc(s.artist)}</span>`:''}</h2><button data-a="sBack">← รายชื่อเพลง</button></div>
+${turnHTML()}<div class="sstat" id="sstat">⏳ กำลังโหลดเพลง…</div>
+<div class="kara"><div class="ktag" id="ktag"></div><div class="kl" id="kl1">${kHTML(G.s.L[0]?.x||'♪ ♪ ♪')}</div><div class="kl nx" id="kl2">${kHTML(G.s.L[1]?.x||'')}</div></div>
+<div id="syncP" class="panel" hidden style="margin-top:14px;text-align:center"><div class="note">⏱ จับจังหวะเนื้อร้อง: ฟังเพลง แล้วกดปุ่ม (หรือ Spacebar) ตอนที่นักร้อง <b>เริ่มร้อง</b> แต่ละบรรทัด</div><div class="end" id="syncN" style="margin:10px 0"></div><div class="ctl" style="justify-content:center"><button class="primary" data-a="sTap" style="font-size:26px;min-height:80px;min-width:260px">👆 แตะ!</button><button data-a="sSync">↺ เริ่มจับใหม่</button><button data-a="sSyncX">✕ ยกเลิก</button></div></div>
+<div class="ctl" id="playCtl"><button class="primary" data-a="sGo">▶ เริ่มเพลง</button><button data-a="sPause" id="spBtn">⏸ พัก</button><button data-a="sLead">⏮ เล่นก่อนฮุกใหม่ (8 วิ)</button><button data-a="sRev">🔊 ฟังเฉลย</button><button class="adm" data-a="sSync">⏱ จับจังหวะเนื้อร้อง</button></div>
+<div class="ctl"><button class="ok" data-a="sRight">✔ ร้องถูกจนจบ +2</button><button class="no" data-a="sWrong">✘ ร้องผิด / ส่งต่อทีมถัดไป</button></div>
+${yt?`<div class="ytw"><div><div id="yt1"></div><span class="note">ต้นฉบับ</span></div>${ytId(s.ytk)?`<div><div id="yt2"></div><span class="note">คาราโอเกะ</span></div>`:''}</div>`:''}`}
+/* เครื่องเล่น: ไฟล์เสียง หรือ YouTube */
+const AU={ctx:null,url:'',url2:''};const P={k:'',y1:null,y2:null,iv:0,s:null};
+function auInit(){if(AU.ctx)return true;try{const C=new(window.AudioContext||window.webkitAudioContext)(),a=$('#aud'),b=$('#aud2');
+ const src=C.createMediaElementSource(a),sp=C.createChannelSplitter(2),gl=C.createGain(),gr=C.createGain(),lp=C.createBiquadFilter(),lg=C.createGain();gr.gain.value=-1;lp.type='lowpass';lp.frequency.value=140;lg.gain.value=.6;
+ AU.gN=C.createGain();AU.gK=C.createGain();AU.gK.gain.value=0;src.connect(AU.gN).connect(C.destination);
+ src.connect(sp);sp.connect(gl,0);sp.connect(gr,1);gl.connect(AU.gK);gr.connect(AU.gK);src.connect(lp).connect(lg).connect(AU.gK);AU.gK.connect(C.destination);
+ const sb=C.createMediaElementSource(b);AU.gB=C.createGain();AU.gB.gain.value=0;sb.connect(AU.gB).connect(C.destination);AU.ctx=C;return true}catch(e){flash('เบราว์เซอร์นี้เล่นไม่ได้');return false}}
+function mix(m){const s=P.s,t=AU.ctx.currentTime,set=(g,v)=>g.gain.setTargetAtTime(v,t,.06);set(AU.gN,m==='vocal'?1:0);set(AU.gK,m==='kara'&&!s.inst?1:0);set(AU.gB,m==='kara'&&s.inst?1:0)}
+function pKill(){clearInterval(P.iv);$('#aud').pause();$('#aud2').pause();if(AU.url)URL.revokeObjectURL(AU.url);if(AU.url2)URL.revokeObjectURL(AU.url2);AU.url=AU.url2='';try{P.y1&&P.y1.destroy();P.y2&&P.y2.destroy()}catch(e){}P.y1=P.y2=null;P.k=''}
+async function pLoad(s){pKill();P.s=s;
+ if(s.audio){P.k='file';const a=$('#aud'),b=$('#aud2');AU.url=URL.createObjectURL(s.audio);a.src=AU.url;if(s.inst){AU.url2=URL.createObjectURL(s.inst);b.src=AU.url2}return 'ok'}
+ if(!sYt(s))return 'ไม่มีไฟล์เพลง';if(!YT_OK)return 'yt-block';
+ try{await ytApi()}catch(e){return 'yt-block'}P.k='yt';
+ const mk=(el,vid)=>new Promise(r=>{const p=new YT.Player(el,{width:320,height:180,videoId:vid,playerVars:{rel:0,playsinline:1},events:{onReady:()=>r(p)}})});
+ P.y1=await mk('yt1',sYt(s));if(ytId(s.ytk)){P.y2=await mk('yt2',ytId(s.ytk));P.y2.mute()}return 'ok'}
+function pPlay(from){const s=P.s;if(P.k==='file'){if(!auInit())return;AU.ctx.resume();const a=$('#aud'),b=$('#aud2');a.currentTime=from;if(s.inst)b.currentTime=from;a.play().catch(()=>flash('กดเล่นอีกครั้ง'));if(s.inst)b.play().catch(()=>{})}
+ else if(P.k==='yt'){P.y1.seekTo(from,true);P.y1.playVideo();if(P.y2){P.y2.seekTo(from+(+s.koff||0),true);P.y2.playVideo()}}}
+function pMode(m){if(P.k==='file')mix(m);else if(P.k==='yt'){if(m==='kara'){P.y1.mute();P.y2&&P.y2.unMute()}else{P.y1.unMute();P.y2&&P.y2.mute()}}}
+function pPause(on){if(P.k==='file'){const a=$('#aud'),b=$('#aud2');if(on){a.pause();b.pause()}else{a.play();if(P.s.inst)b.play()}}else if(P.k==='yt'){if(on){P.y1.pauseVideo();P.y2&&P.y2.pauseVideo()}else{P.y1.playVideo();P.y2&&P.y2.playVideo()}}}
+function pStop(){clearInterval(P.iv);if(P.k==='file'){$('#aud').pause();$('#aud2').pause()}else if(P.k==='yt'){try{P.y1.pauseVideo();P.y2&&P.y2.pauseVideo()}catch(e){}}}
+function pTime(){if(P.k==='file')return $('#aud').currentTime;if(P.k==='yt')return P.y1.getCurrentTime()||0;return 0}
+function pDur(){if(P.k==='file'){const d=$('#aud').duration;return isFinite(d)?d:0}if(P.k==='yt')return P.y1.getDuration()||0;return 0}
+function pSync(){const s=P.s,t=pTime();if(P.k==='file'&&s.inst){const b=$('#aud2');if(Math.abs(b.currentTime-t)>.15)b.currentTime=t}if(P.k==='yt'&&P.y2){const k=t+(+s.koff||0);if(Math.abs(P.y2.getCurrentTime()-k)>.4)P.y2.seekTo(k,true)}}
+function auStop(){pStop()}
+function setStat(t,c){const e=$('#sstat');if(e){e.innerHTML=t;e.dataset.c=c||''}}
+/* เนื้อร้องแบบคาราโอเกะ */
+const kHTML=x=>`<span class="kw"><span>${esc(x)}</span><span class="kf" aria-hidden="true">${esc(x)}</span></span>`;
+function fit(el){el.style.fontSize='';const k=el.firstElementChild,w=el.clientWidth-8;if(k&&k.offsetWidth>w)el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*w/k.offsetWidth)+'px'}
+function drawLyr(t){const L=G.s.L;if(!L.length)return;let i=-1;for(let k=0;k<L.length;k++)if(L[k].t<=t+.05)i=k;const cur=L[Math.max(0,i)],nx=L[Math.max(0,i)+1];
+ if(G.s.li!==i){G.s.li=i;const a=$('#kl1'),b=$('#kl2');a.innerHTML=kHTML(cur.x);a.classList.toggle('h',!!cur.h);b.innerHTML=kHTML(nx?nx.x:'');fit(a);fit(b);b.classList.toggle('h',!!(nx&&nx.h));$('#ktag').textContent=cur.h&&i>=0?'🎤 ท่อนร้องเอง!':''}
+ const end=nx?nx.t:cur.t+Math.max(3,[...cur.x].length*.22),p=i<0?0:Math.min(1,Math.max(0,(t-cur.t)/Math.max(.5,(end-cur.t)*.92)));$('#kl1').style.setProperty('--p',(p*100).toFixed(1)+'%')}
+function run(from,cut,end,mode){const g=G.s;if(P.k!=='file'&&P.k!=='yt'){flash('เพลงนี้เล่นในหน้านี้ไม่ได้');return}if(P.k==='file'&&!auInit())return;pStop();tStop();g.phase=mode||(cut&&from<cut?'vocal':'sing');g.paused=false;g.li=-2;g.t0=performance.now();g.lb=0;
+ pMode(g.phase==='sing'?'kara':'vocal');pPlay(from);$('#spBtn')&&($('#spBtn').textContent='⏸ พัก');if(g.phase==='sing')startSing(from,end);
+ P.iv=setInterval(()=>{if(g.paused||!G.s)return;const t=pTime(),warm=performance.now()-g.t0<800;pSync();drawLyr(t);if(warm)return;
+  if(g.phase==='vocal'){const left=Math.ceil(cut-t);setStat(`🙈 หันหลังให้จอ! · ตัดเสียงร้องในอีก <b>${Math.max(0,left)}</b> วิ`);if(left<=3&&left>0&&left!==g.lb){g.lb=left;beep(880,.08)}
+   if(t>=cut){g.phase='sing';pMode('kara');beep(1320,.25);startSing(t,end)}}
+  else if(g.phase==='sing')setStat('🎹 เหลือแต่ดนตรี — ร้องต่อเลย! 🎤','sing');
+  else if(g.phase==='reveal')setStat('🔊 เฉลย: ฟังต้นฉบับ');
+  else if(g.phase==='sync')syncDraw();
+  const e=end||pDur();if(e&&t>=e-.05){pStop();tStop();if(g.phase==='sync'){syncDone();return}const was=g.phase;g.phase='done';if(was!=='reveal'){fanfare();setStat('🏁 จบท่อน! ผู้ชมช่วยตัดสิน ถูก หรือ ผิด?','done')}else setStat('🏁 จบเฉลย')}},80)}
+function startSing(t,e){const len=Math.max(1,Math.round((e||pDur()||t+30)-t));tStart(len,()=>{})}
+/* จับจังหวะเนื้อร้อง */
+function syncStart(){const s=G.s.song,pre=clean(s.pre),hk=clean(s.hook);if(!pre.length&&!hk.length){flash('ยังไม่มีเนื้อร้อง ให้ใส่ในหน้าแก้ไขก่อน');return}G.s.sy={pre,hk,lines:[...pre,...hk],tm:[],i:0};$('#syncP').hidden=false;$('#playCtl').hidden=true;run(s.start,0,s.hookEnd,'sync');setStat('⏱ กำลังจับจังหวะเนื้อร้อง');syncDraw()}
+function syncDraw(){const y=G.s.sy;if(!y)return;$('#syncN').innerHTML=y.i<y.lines.length?`บรรทัด ${y.i+1}/${y.lines.length}: <span style="color:${y.i>=y.pre.length?'var(--pk)':'#2f6bff'}">${esc(y.lines[y.i])}</span>`:'✅ ครบทุกบรรทัดแล้ว'}
+function syncTap(){const y=G.s.sy;if(!y||y.i>=y.lines.length)return;y.tm.push(pTime());y.i++;beep(990,.05);syncDraw();if(y.i>=y.lines.length)setTimeout(syncDone,400)}
+function syncDone(){const y=G.s.sy;if(!y)return;pStop();const s=G.s.song;if(y.tm.length===y.lines.length){s.pre=y.pre.map((x,i)=>stamp(y.tm[i])+' '+x).join('\n');s.hook=y.hk.map((x,i)=>stamp(y.tm[y.pre.length+i])+' '+x).join('\n');save();G.s.L=lyricsOf(s);flash('✅ บันทึกจังหวะเนื้อร้องแล้ว')}else flash('ยังแตะไม่ครบ ไม่ได้บันทึก');syncExit()}
+function syncExit(){G.s.sy=null;$('#syncP').hidden=true;$('#playCtl').hidden=false;G.s.phase='idle';G.s.li=-2;drawLyr(-1);setStat('🙈 ผู้แข่งขัน ยืนหันหลังให้จอ แล้วกด ▶ เริ่มเพลง')}
+async function songEnter(s){G.s={song:s,phase:'idle',L:lyricsOf(s)};G.edit=null;render();const r=await pLoad(s);if(!G.s||G.s.song!==s)return;
+ if(r==='ok')setStat('🙈 ผู้แข่งขัน ยืนหันหลังให้จอ แล้วกด ▶ เริ่มเพลง');else if(r==='yt-block')setStat('⚠️ เพลงนี้เป็นลิงก์ YouTube ซึ่ง claude.ai ไม่ยอมให้เล่น · กลับไปที่รายชื่อเพลง กด ✏️ แล้วใส่ไฟล์เพลง (MP3) ในช่อง “ไฟล์ต้นฉบับ”','err');else setStat('⚠️ '+r,'err')}
+
+/* ---------- ใบ้คำ ---------- */
+function vChara(){const c=G.c;if(c&&c.phase==='play')return `<div class="bar"><h2>🙊 ใบ้คำ ห้ามพูด!</h2><span class="note" style="font-size:18px">ได้แล้ว <b style="color:var(--ok);font-size:24px">${c.got}</b> คำ</span><button data-a="cEnd">⏹ จบรอบ</button></div>${turnHTML()}<div class="stage"><div class="meta">ให้ตัวแทนดูคำ แล้วทำท่าใบ้ (ห้ามพูด!)</div><div class="ans" style="font-size:clamp(40px,8vw,90px)">${esc(c.words[c.i%c.words.length])}</div></div><div class="ctl"><button class="ok" data-a="cOk">✔ ทายถูก</button><button class="no" data-a="cSkip">⏭ ข้าม</button><button data-a="pause" id="pauseBtn">⏸ พัก</button></div>`;
+ if(c&&c.phase==='done')return `<div class="bar"><h2>🙊 ใบ้คำ</h2><button data-a="home">← หน้าเกม</button></div><div class="stage"><div class="end">${esc(c.team)} ทำได้</div><div class="ans" style="font-size:80px">${c.got} คะแนน</div></div><div class="ctl"><button class="primary" data-a="cNext" style="flex:1">▶ ${UL()}ถัดไป: ${esc(PL()[(G.turn+1)%PL().length].n)}</button></div>`;
+ return `<div class="bar"><h2>🙊 ใบ้คำ ห้ามพูด!</h2><button data-a="home">← หน้าเกม</button></div>${modeHTML()}<div class="panel"><p style="margin-top:0">หมวดคำ (เลือกได้หลายหมวด)</p><div class="tabs">${Object.keys(WORDS).map(k=>`<label style="display:flex;gap:6px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 12px"><input type="checkbox" class="cat" id="cat_${k}" value="${k}" style="width:auto" ${S.set.cats.includes(k)?'checked':''}> ${k}</label>`).join('')}</div>
+<div class="row" style="margin-top:12px"><label>เวลาต่อ${UL()}<select id="cs">${secOpts(S.set.csec,[45,60,90,120])}</select></label><button class="primary" data-a="cStart">▶ เริ่ม: ${esc(T().n)}</button></div>
+<p class="note">${S.mode==='solo'?'ผู้เล่นที่ได้ตาทำท่าใบ้ คนอื่นช่วยทาย คนใบ้ได้คะแนน':'ทีมที่ได้ตาส่งตัวแทน 1 คนทำท่าใบ้ คนอื่นในทีมทาย'} · ถูก = +1 · ยากไปกด “ข้าม” ได้ · ${S.set.csec?'หมดเวลาแล้วรวมคะแนนให้อัตโนมัติ':'ไม่จับเวลา: กด ⏹ จบรอบ เพื่อรวมคะแนน'}</p></div>`}
+function cStart(){const cats=[...document.querySelectorAll('.cat:checked')].map(x=>x.value);if(!cats.length){flash('เลือกอย่างน้อย 1 หมวด');return}S.set.cats=cats;S.set.csec=+$('#cs').value;save();G.c={phase:'play',got:0,i:0,team:T().n,words:shuffle(cats.flatMap(k=>WORDS[k].split(' ')))};render();if(S.set.csec)tStart(S.set.csec,cEnd);else{tStop();TM.left='∞';TM.tot=0;tDraw()}}
+function cEnd(){tStop();const c=G.c;if(!c||c.phase!=='play')return;addScore(G.turn,c.got);c.phase='done';fanfare();render()}
+
+/* ---------- วงล้อ ---------- */
+let WR=0,spinning=false;
+function vWheel(){return `<div class="bar"><h2>🎡 วงล้อสุ่ม</h2><button data-a="home">← หน้าเกม</button></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start"><div><div class="wheelw"><div class="pin"></div><canvas id="wc" width="800" height="800"></canvas></div><div class="ctl" style="justify-content:center"><button class="primary" data-a="spin">🎡 หมุน!</button></div><div class="stage" style="min-height:0;margin-top:10px"><div class="ans" id="wres">กดหมุนได้เลย</div></div></div>
+<div class="panel adm"><label>รายการในวงล้อ (บรรทัดละ 1 ช่อง)<textarea id="wtxt" rows="10">${esc(S.wheel)}</textarea></label><div class="ctl"><button data-a="wPreset" data-k="บทลงโทษ">😈 บทลงโทษ</button><button data-a="wPreset" data-k="รางวัล">🎁 รางวัล</button><button data-a="wPreset" data-k="ทีม">👥 สุ่มชื่อ${UL()}</button></div></div></div>`}
+const wItems=()=>S.wheel.split('\n').map(s=>s.trim()).filter(Boolean);
+function drawWheel(){const c=$('#wc');if(!c)return;const x=c.getContext('2d'),it=wItems(),n=Math.max(1,it.length),a=2*Math.PI/n,R=390;x.clearRect(0,0,800,800);x.save();x.translate(400,400);x.rotate(WR);
+ it.forEach((t,i)=>{x.beginPath();x.moveTo(0,0);x.arc(0,0,R,i*a,(i+1)*a);x.fillStyle=COLS[i%COLS.length];if(n%COLS.length===1&&i===n-1)x.fillStyle='#2b1a5a';x.fill();x.save();x.rotate(i*a+a/2);x.fillStyle='#fff';x.font='500 30px Mitr, sans-serif';x.textAlign='right';x.textBaseline='middle';x.fillText(t.length>16?t.slice(0,15)+'…':t,R-24,0);x.restore()});
+ x.beginPath();x.arc(0,0,46,0,2*Math.PI);x.fillStyle='#fff';x.fill();x.restore()}
+function spin(){if(spinning)return;const it=wItems();if(it.length<2){flash('ใส่อย่างน้อย 2 รายการ');return}spinning=true;$('#wres').textContent='…';const st=WR,tgt=st+2*Math.PI*(5+Math.random()*3)+Math.random()*2*Math.PI,t0=performance.now(),D=4200;let last=0;
+ const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-(1-k)**3;WR=st+(tgt-st)*e;drawWheel();const seg=Math.floor(WR/(2*Math.PI/it.length));if(seg!==last){beep(600,.03,.1);last=seg}
+  if(k<1)requestAnimationFrame(step);else{spinning=false;const a=2*Math.PI/it.length,ang=((-Math.PI/2-WR)%(2*Math.PI)+4*Math.PI)%(2*Math.PI);const r=it[Math.floor(ang/a)];$('#wres').textContent=r;fanfare();flash('🎡 '+r)}};requestAnimationFrame(step)}
+
+/* ---------- บิงโก ---------- */
+const BG={t:0,roll:false};
+const bgRange=()=>{const b=S.bingo,r=[];for(let i=b.min;i<=b.max;i++)r.push(i);return r};
+function vBingo(){const b=S.bingo,rng=bgRange(),last=b.drawn[b.drawn.length-1];return `<div class="bar"><h2>🎱 บิงโก สุ่มเลข</h2><button data-a="home">← หน้าเกม</button></div>
+<div class="panel adm"><div class="row"><label>เลขเริ่ม<input id="bgMin" type="number" value="${b.min}" inputmode="numeric"></label><label>ถึงเลข<input id="bgMax" type="number" value="${b.max}" inputmode="numeric"></label><button data-a="bgSet">✔ ใช้ช่วงนี้ (เริ่มใหม่)</button>
+<label>สุ่มอัตโนมัติทุก<select id="bgAuto">${[3,5,8,10,15,20,30].map(x=>`<option value="${x}" ${x===b.auto?'selected':''}>${x} วินาที</option>`).join('')}</select></label>
+<label style="flex:0 1 auto;display:flex;gap:8px;align-items:center;padding-bottom:10px"><input type="checkbox" id="bgSpeak" style="width:22px;height:22px" ${b.speak?'checked':''}> อ่านเลขออกเสียง</label></div></div>
+<div class="stage"><div class="meta">เลขล่าสุด</div><div class="bgnum" id="bgNum">${last??'–'}</div><div class="meta" id="bgCnt">ออกแล้ว ${b.drawn.length} / ${rng.length} เลข</div><div class="bghist" id="bgHist">${bgHist()}</div></div>
+<div class="ctl"><button class="primary" data-a="bgDraw" style="font-size:24px;min-height:64px">🎲 สุ่มเลข</button><button data-a="bgAutoT" id="bgAutoBtn">${BG.t?'⏸ หยุดสุ่มอัตโนมัติ':'▶ สุ่มอัตโนมัติไปเรื่อยๆ'}</button><button class="adm" data-a="bgUndo">↶ ยกเลิกเลขล่าสุด</button><button data-a="bgWin">🏆 มีคนบิงโก!</button><button class="adm" data-a="bgReset">↺ เริ่มเกมใหม่</button></div>
+<p class="note">กด Spacebar เพื่อสุ่มเลขได้ · เลขที่ออกแล้วจะไม่ซ้ำ</p>
+<div class="bgboard" id="bgBoard">${rng.map(n=>`<span id="bg${n}" class="${b.drawn.includes(n)?'on':''}${n===last?' last':''}">${n}</span>`).join('')}</div>`}
+const bgHist=()=>S.bingo.drawn.slice(-11,-1).reverse().map(n=>`<span>${n}</span>`).join('');
+function bgStop(){clearInterval(BG.t);BG.t=0;const x=$('#bgAutoBtn');if(x)x.textContent='▶ สุ่มอัตโนมัติไปเรื่อยๆ'}
+function bgAutoT(){if(BG.t){bgStop();return}bgDraw();BG.t=setInterval(bgDraw,(S.bingo.auto||5)*1000);const x=$('#bgAutoBtn');if(x)x.textContent='⏸ หยุดสุ่มอัตโนมัติ'}
+function bgSay(n){try{if(!S.bingo.speak||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('เลข '+n);u.lang='th-TH';speechSynthesis.speak(u)}catch(e){}}
+function bgDraw(){if(BG.roll||G.view!=='bingo')return;const b=S.bingo,left=bgRange().filter(n=>!b.drawn.includes(n));if(!left.length){bgStop();flash('ครบทุกเลขแล้ว!');return}
+ const n=left[Math.random()*left.length|0],el=$('#bgNum');BG.roll=true;let k=0;const iv=setInterval(()=>{el.textContent=left[Math.random()*left.length|0];if(k++%2===0)beep(500+Math.random()*400,.03,.08)},60);
+ setTimeout(()=>{clearInterval(iv);BG.roll=false;const prev=b.drawn[b.drawn.length-1];b.drawn.push(n);save();el.textContent=n;beep(1046,.25);bgSay(n);
+  if(prev!=null)$('#bg'+prev)?.classList.remove('last');const c=$('#bg'+n);if(c){c.classList.add('on','last')}$('#bgCnt').textContent=`ออกแล้ว ${b.drawn.length} / ${bgRange().length} เลข`;$('#bgHist').innerHTML=bgHist()},900)}
+
+/* ---------- Admin (Super User) ---------- */
+function vAdmin(){if(S.pin&&!G.admin)return `<div class="bar"><h2>🔐 เข้าสู่ระบบ Admin</h2><button data-a="home">← หน้าเกม</button></div>
+<div class="panel" style="max-width:460px"><label>รหัส Admin<input id="pinIn" type="password" inputmode="numeric" autocomplete="off"></label><div class="ctl"><button class="primary" data-a="admLogin">🔓 เข้าสู่ระบบ</button></div><p class="note">ลืมรหัส? ต้องล้างข้อมูลเว็บไซต์ของเบราว์เซอร์นี้ ซึ่งจะลบข้อมูลเกมทั้งหมดด้วย</p></div>`;
+ return `<div class="bar"><h2>⚙️ Admin (Super User)</h2>${S.pin?'<button data-a="admLogout">🔒 ออกจากระบบ Admin</button>':''}<button data-a="home">← หน้าเกม</button></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start">
+<div class="panel"><h3 style="margin-top:0">🔑 รหัส Admin</h3><p class="note">${S.pin?'ตั้งรหัสแล้ว · คนที่ไม่ได้เข้าสู่ระบบจะเล่นได้อย่างเดียว แก้ไขอะไรไม่ได้':'ยังไม่ได้ตั้งรหัส · ตอนนี้ทุกคนแก้ไขได้ทุกอย่าง'}</p>
+<label>${S.pin?'รหัสใหม่':'ตั้งรหัส'} (อย่างน้อย 4 ตัว)<input id="pinNew" type="password" inputmode="numeric" autocomplete="new-password"></label><div class="ctl"><button class="primary" data-a="pinSet">💾 บันทึกรหัส</button>${S.pin?'<button data-a="pinDel">ลบรหัส</button>':''}</div>
+<p class="note">ใช้กันคนกดแก้ไขโดยไม่ตั้งใจระหว่างเล่น ไม่ใช่ระบบความปลอดภัยจริง</p></div>
+<div class="panel"><h3 style="margin-top:0">🏷️ ชื่องาน</h3><label>ชื่อหัวเว็บ<input id="tIn" value="${esc(S.title)}"></label><label style="margin-top:8px">คำโปรย<input id="sIn" value="${esc(S.sub)}"></label><div class="ctl"><button data-a="titleSave">💾 บันทึก</button></div></div>
+<div class="panel"><h3 style="margin-top:0">🎮 เกมที่แสดงบนหน้าแรก</h3><div class="list">${CARDS.map(c=>`<label class="slit"><input type="checkbox" class="hidec" data-k="${c[0]}" ${S.hide.includes(c[0])?'':'checked'}><span>${c[1]} ${c[2]}</span></label>`).join('')}</div><p class="note">ปิดเกมที่ยังไม่อยากให้เห็นได้ เช่น เกมที่ยังเตรียมไม่เสร็จ</p></div>
+<div class="panel"><h3 style="margin-top:0">🏆 คะแนน & ผู้เล่น</h3><div class="ctl"><button data-a="go" data-v="teams">👥 แก้รายชื่อทีม/ผู้เล่น</button><button data-a="resetAll">↺ ล้างคะแนนทั้งโหมดทีมและเดี่ยว</button></div></div>
+<div class="panel"><h3 style="margin-top:0">💾 สำรอง / ย้ายข้อมูล</h3><p class="note">ใช้ย้ายเพลง ภาพ คำขวัญ และคะแนน ไปเครื่องอื่นหรือไปเว็บที่ฝากไว้</p>
+<div class="ctl"><button data-a="expFile">⬇️ ดาวน์โหลดไฟล์สำรอง</button><button data-a="expCopy">📋 คัดลอกข้อมูล (ไม่รวมไฟล์เพลง)</button></div>
+<label style="margin-top:10px">นำเข้าจากไฟล์สำรอง (.json)<input id="impF" type="file" accept=".json,application/json"></label>
+<label style="margin-top:10px">หรือวางข้อมูลที่คัดลอกมา<textarea id="impT" rows="3"></textarea></label><div class="ctl"><button data-a="impGo">⬆️ นำเข้า (แทนที่ข้อมูลปัจจุบัน)</button></div>
+<p class="note">ไฟล์สำรองรวมไฟล์เพลงและภาพไว้ด้วย ใช้ย้ายไปเว็บที่ฝากไว้ได้ครบในครั้งเดียว · ถ้าดาวน์โหลดไม่ได้ ให้ใช้ “คัดลอกข้อมูล” แล้วใส่ไฟล์เพลงใหม่ที่ปลายทาง</p></div>
+<div class="panel" style="border:2px solid var(--no)"><h3 style="margin-top:0">🧹 ล้างข้อมูลทั้งหมด</h3><p class="note">ลบเพลง ภาพ ปริศนา คำขวัญที่แก้ คะแนน และรหัส Admin กลับเป็นค่าเริ่มต้น</p><div class="ctl"><button class="no" data-a="wipe" id="wipeBtn">🧹 ล้างข้อมูลทั้งหมด</button></div></div>
+</div>`}
+const b2d=b=>new Promise(r=>{if(!(b instanceof Blob))return r(b);const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
+const d2b=d=>{if(typeof d!=='string'||!d.startsWith('data:'))return d;const [h,x]=d.split(','),m=h.match(/data:([^;]+)/)?.[1]||'application/octet-stream',bin=atob(x),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:m})};
+async function expData(media){const o=JSON.parse(JSON.stringify({...S,songs:[],pin:S.pin}));o.songs=[];for(const s of S.songs){const c={...s};c.audio=media?await b2d(s.audio):null;c.inst=media?await b2d(s.inst):null;o.songs.push(c)}o.app='ftgp';o.ver=1;return JSON.stringify(o)}
+function impData(txt){let o;try{o=JSON.parse(txt)}catch(e){flash('ข้อมูลไม่ถูกต้อง');return}if(!o||o.app!=='ftgp'){flash('ไม่ใช่ไฟล์สำรองของแอปนี้');return}delete o.app;delete o.ver;o.songs=(o.songs||[]).map(s=>({...s,audio:d2b(s.audio)||null,inst:d2b(s.inst)||null}));S={...S,...o,set:{...S.set,...(o.set||{})},bingo:{...S.bingo,...(o.bingo||{})}};G.admin=true;try{sessionStorage.setItem('ftgpAdm',S.pin)}catch(e){}save();route('admin');flash('⬆️ นำเข้าข้อมูลแล้ว')}
+const BA={
+ bgDraw,bgAutoT,
+ bgSet:()=>{let a=Math.round(+$('#bgMin').value),z=Math.round(+$('#bgMax').value);if(!isFinite(a)||!isFinite(z)||z<=a){flash('ช่วงเลขไม่ถูกต้อง');return}if(z-a>998){flash('ช่วงกว้างสุด 999 เลข');return}bgStop();S.bingo.min=a;S.bingo.max=z;S.bingo.drawn=[];save();render();flash(`🎱 ช่วง ${a}-${z}`)},
+ bgUndo:()=>{const n=S.bingo.drawn.pop();save();render();if(n!=null)flash('ยกเลิกเลข '+n)},
+ bgWin:()=>{bgStop();fanfare();setTimeout(fanfare,500);flash('🏆 บิงโก! ตรวจเลขกันเลย')},
+ bgReset:()=>{bgStop();S.bingo.drawn=[];save();render()},
+ admLogin:()=>{const v=$('#pinIn').value;if(hsh(v)===S.pin){G.admin=true;try{sessionStorage.setItem('ftgpAdm',S.pin)}catch(e){}render();flash('🔓 เข้าสู่ระบบ Admin แล้ว')}else{buzz();flash('รหัสไม่ถูกต้อง')}},
+ admLogout:()=>{G.admin=false;try{sessionStorage.removeItem('ftgpAdm')}catch(e){}route('');flash('🔒 ออกจากระบบ Admin แล้ว')},
+ pinSet:()=>{const v=$('#pinNew').value.trim();if(v.length<4){flash('รหัสอย่างน้อย 4 ตัว');return}S.pin=hsh(v);G.admin=true;try{sessionStorage.setItem('ftgpAdm',S.pin)}catch(e){}save();render();flash('🔑 ตั้งรหัสแล้ว')},
+ pinDel:()=>{S.pin='';save();render();flash('ลบรหัสแล้ว ทุกคนแก้ไขได้')},
+ titleSave:()=>{S.title=$('#tIn').value.trim()||'Family Trip Game Party 🎉';S.sub=$('#sIn').value.trim();save();render();flash('💾 บันทึกแล้ว')},
+ resetAll:()=>{S.teams.forEach(t=>t.s=0);S.solo.forEach(t=>t.s=0);save();render();flash('↺ ล้างคะแนนแล้ว')},
+ expFile:async()=>{try{const j=await expData(true);let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}if(dl){try{await dl.save({filename:'family-trip-backup.json',data:j});flash('⬇️ บันทึกไฟล์สำรองแล้ว')}catch(e){flash('ยกเลิกการบันทึกไฟล์')}return}const u=URL.createObjectURL(new Blob([j],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='family-trip-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);flash('⬇️ กำลังดาวน์โหลด')}catch(e){flash('ดาวน์โหลดไม่ได้ ใช้ปุ่มคัดลอกแทน')}},
+ expCopy:async()=>{try{await navigator.clipboard.writeText(await expData(false));flash('📋 คัดลอกแล้ว ไปวางที่ปลายทาง')}catch(e){const t=$('#impT');if(t){t.value=await expData(false);t.select()}flash('คัดลอกเองจากช่องด้านล่าง (Ctrl/Cmd+C)')}},
+ impGo:async()=>{const f=$('#impF').files[0];if(f){impData(await f.text());return}const t=$('#impT').value.trim();if(!t){flash('เลือกไฟล์ หรือวางข้อมูลก่อน');return}impData(t)},
+ wipe:b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='⚠️ กดอีกครั้งเพื่อยืนยันลบทั้งหมด';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='🧹 ล้างข้อมูลทั้งหมด'}},4000);return}S=JSON.parse(DEF0);G.admin=false;G.turn=0;try{sessionStorage.clear()}catch(e){}save();route('');flash('🧹 ล้างข้อมูลแล้ว')}};
+
+/* ---------- เราเตอร์ ---------- */
+function render(){const v=G.view,app=$('#app');let h='';
+ if(v==='teams')h=vTeams();
+ else if(v==='slogan'||v==='rebus')h=G.q&&G.q.k===v?(G.q.end?endHTML(QG[v].t):vQuizPlay()):vQuizSetup(v);
+ else if(v==='pic')h=G.p?(G.p.end?endHTML('🧩 เปิดภาพ'):vPicPlay()):vPicSetup();
+ else if(v==='song')h=G.s?vSongPlay():vSongSetup();
+ else if(v==='chara')h=vChara();
+ else if(v==='wheel')h=vWheel();
+ else if(v==='bingo')h=vBingo();
+ else if(v==='admin')h=vAdmin();
+ else h=vHome();
+ document.body.classList.toggle('locked',!adm());$('#htitle').textContent=S.title;$('#hsub').textContent=S.sub;$('#admBtn').textContent=S.pin?(G.admin?'🔓 Admin':'🔐 Admin'):'⚙️ Admin';
+ app.innerHTML=h;tDraw();if(v==='wheel')drawWheel();renderScores()}
+function route(v=''){if(v!==G.view){tStop();pKill();bgStop();G.edit=null;G.q=G.p=G.s=G.c=null}G.view=v;render();window.scrollTo(0,0)}
+const go=v=>route(v);
+
+/* ---------- ปุ่มต่างๆ ---------- */
+const A={
+ home:()=>route(''),
+ go:b=>go(b.dataset.v),
+ setturn:(b,e)=>{if(e.target.closest('button'))return;G.turn=+b.dataset.i;renderScores();const w=$('#who');if(w){w.textContent=T().n;w.style.background=col(G.turn)}},
+ sc:b=>addScore(+b.dataset.i,+b.dataset.d),
+ resetScore:()=>{PL().forEach(t=>t.s=0);save();render()},
+ mode:b=>{S.mode=b.dataset.m;G.turn=0;save();render();flash(S.mode==='solo'?'🙋 โหมดเดี่ยว':'👥 โหมดทีม')},
+ namesSave:()=>{const L=PL(),old=new Map(L.map(t=>[t.n,t.s])),ns=$('#names').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!ns.length){flash('ใส่อย่างน้อย 1 ชื่อ');return}const nl=ns.map(n=>({n,s:old.get(n)||0}));if(S.mode==='solo')S.solo=nl;else S.teams=nl;G.turn=0;save();render();flash('💾 บันทึกรายชื่อแล้ว')},
+ slAll:()=>{S.slogSel=null;save();render()},slNone:()=>{S.slogSel=[];save();render()},
+ slReg:b=>{const r=b.dataset.r,all=parseSlog(),cur=new Set(S.slogSel??all.map(x=>x.a)),inR=all.filter(x=>(x.r||'อื่นๆ')===r).map(x=>x.a),on=inR.every(n=>cur.has(n));inR.forEach(n=>on?cur.delete(n):cur.add(n));S.slogSel=[...cur];save();render()},
+ slVer:()=>{S.slogSel=parseSlog().filter(x=>!UNV.has(x.a+'|'+x.q)).map(x=>x.a);save();render()},
+ pause:tPause,
+ quit:()=>{tStop();G.q=G.p=null;render()},
+ qstart:()=>qStart(G.view),
+ right:()=>QA.right(),wrong:()=>QA.wrong(),reveal:()=>QA.reveal(),hint:()=>QA.hint(),next:()=>QA.next(),restart:()=>QA.restart(),
+ slogSave:()=>{S.slog=$('#slogTxt').value;save();flash('💾 บันทึกแล้ว');render()},
+ slogReset:()=>{S.slog=SLOG_TXT;S.slogSel=null;save();render()},
+ rbAdd:async()=>{const a=$('#rbA').value.trim(),q=$('#rbQ').value.trim(),f=$('#rbF').files[0];if(!a||(!q&&!f)){flash('ใส่ปริศนาและคำตอบ');return}const img=f?await fileToImg(f):null;S.rebus.push({id:uid(),q,a,img});save();render();$('#app details')?.setAttribute('open','')},
+ rbDel:b=>{S.rebus=S.rebus.filter(r=>r.id!==b.dataset.id);save();render();$('#app details')?.setAttribute('open','')},
+ rbReset:()=>{S.rebus=REBUS.map(([q,a])=>({id:uid(),q,a}));save();render()},
+ pAdd:async()=>{const fs=[...$('#pF').files],a=$('#pA').value.trim();if(!fs.length){flash('เลือกภาพก่อน');return}flash('กำลังเพิ่มภาพ…');for(const f of fs){const img=await fileToImg(f);if(img)S.pics.push({id:uid(),img,ans:fs.length===1?a:''})}save();render()},
+ pDel:b=>{S.pics=S.pics.filter(p=>p.id!==b.dataset.id);save();render()},
+ pStart:()=>{S.set.psec=+$('#qs').value;save();G.p={list:shuffle(S.pics),i:0,open:new Set(),done:false};render();turnTimer(S.set.psec)},
+ tile:b=>{if(G.p.done)return;G.p.open.add(+b.dataset.i);beep(700,.06);render()},
+ pRight:()=>{const p=ptsPic();tStop();addScore(G.turn,p);fanfare();flash(`🎉 ${T().n} ถูกต้อง! +${p}`);G.p.done=true;render()},
+ pWrong:()=>{buzz();const p=T().n;nextTurn();flash(`✘ ${p} ผิด → ${T().n} เปิดช่องต่อ`);turnTimer(S.set.psec)},
+ pReveal:()=>{tStop();G.p.done=true;render()},
+ pNext:()=>{const p=G.p;p.i++;p.open=new Set();p.done=false;if(p.i>=p.list.length){p.end=true;render();return}nextTurn();render();turnTimer(S.set.psec)},
+  sAdd:()=>{const t=$('#s_t').value.trim(),y=$('#s_y').value.trim(),f=$('#s_f').files[0],f2=$('#s_f2').files[0],old=S.songs.find(s=>s.id===G.edit);if(!t){flash('ใส่ชื่อเพลง');return}if(!f&&!old?.audio&&!ytId(y)){flash('ใส่ไฟล์เพลง หรือลิงก์ YouTube');return}const st=toSec($('#s_s').value),sp=toSec($('#s_h').value),en=toSec($('#s_e').value);if(sp<=st){flash('เวลาตัดเสียงร้อง ต้องมากกว่าเวลาเริ่ม');return}if(en&&en<=sp){flash('เวลาหยุดเพลง ต้องมากกว่าเวลาตัดเสียง');return}
+  const d={id:old?.id||uid(),title:t,artist:$('#s_ar').value.trim(),yt:y,ytk:$('#s_yk').value.trim(),koff:+$('#s_ko').value||0,audio:f||old?.audio||null,inst:f2||old?.inst||null,start:st,stop:sp,hookEnd:en,pre:$('#s_l1').value,hook:$('#s_l2').value};
+  if(old)S.songs[S.songs.indexOf(old)]=d;else S.songs.push(d);G.edit=null;save();flash('🎵 บันทึกเพลงแล้ว');render()},
+ sDel:b=>{S.songs=S.songs.filter(s=>s.id!==b.dataset.id);save();render()},
+ sEdit:b=>{G.edit=b.dataset.id;render();$('#songForm').scrollIntoView({behavior:'smooth'})},
+ sCancel:()=>{G.edit=null;render()},
+ sPlay:b=>songEnter(S.songs.find(s=>s.id===b.dataset.id)),
+ sBack:()=>{tStop();pKill();G.s=null;render()},
+ sGo:()=>{const s=G.s.song;run(s.start,s.stop,s.hookEnd)},
+ sLead:()=>{const s=G.s.song;run(Math.max(s.start,s.stop-8),s.stop,s.hookEnd)},
+ sRev:()=>{const s=G.s.song;run(s.stop,0,s.hookEnd,'reveal')},
+ sSync:()=>syncStart(),sTap:()=>syncTap(),sSyncX:()=>{pStop();syncExit()},
+ sPause:()=>{const g=G.s;if(!g||!['vocal','sing','reveal','sync'].includes(g.phase))return;g.paused=!g.paused;TM.paused=g.paused;pPause(g.paused);const x=$('#spBtn');if(x)x.textContent=g.paused?'▶ เล่นต่อ':'⏸ พัก';tDraw()},
+ sRight:()=>{pStop();tStop();addScore(G.turn,2);fanfare();flash(`🎉 ${T().n} ร้องถูก! +2`);G.s.phase='done';setStat(`🏆 ${esc(T().n)} ได้ 2 คะแนน`,'done')},
+ sWrong:()=>{buzz();pStop();tStop();const p=T().n;nextTurn();flash(`✘ ${p} ผิด → ${T().n}`);const s=G.s.song;G.s.phase='idle';setStat(`🙈 ${esc(T().n)} หันหลังให้จอ แล้วเตรียมร้อง…`);setTimeout(()=>{if(G.s&&G.s.song===s)run(Math.max(s.start,s.stop-8),s.stop,s.hookEnd)},2500)},
+ cStart,cEnd,
+ cOk:()=>{G.c.got++;G.c.i++;beep(988,.12);render()},
+ cSkip:()=>{G.c.i++;beep(330,.1);render()},
+ cNext:()=>{nextTurn();G.c=null;render()},
+ spin,
+ ...BA,
+ wPreset:b=>{const k=b.dataset.k;S.wheel=k==='ทีม'?PL().map(t=>t.n).join('\n'):WHEEL[k];save();render()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){if(b.tagName!=='A'||b.getAttribute('href')==='#')e.preventDefault();f(b,e)}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.classList.contains('slsel')){const all=parseSlog(),cur=new Set(S.slogSel??all.map(x=>x.a));t.checked?cur.add(t.dataset.n):cur.delete(t.dataset.n);S.slogSel=[...cur];save();const c=$('#selCnt');if(c)c.textContent=selSlog().length;const q=$('#qn');if(q){q.max=selSlog().length}const qb=$('[data-a="qstart"]');if(qb)qb.disabled=!selSlog().length}
+ if(t.classList.contains('hidec')){const k=t.dataset.k;S.hide=S.hide.filter(x=>x!==k);if(!t.checked)S.hide.push(k);save()}
+ if(t.id==='bgSpeak'){S.bingo.speak=t.checked;save()}
+ if(t.id==='bgAuto'){S.bingo.auto=+t.value;save();if(BG.t){bgStop();bgAutoT()}}
+ if(t.classList.contains('pans')){const p=S.pics.find(p=>p.id===t.dataset.id);if(p){p.ans=t.value.trim();save()}}});
+document.addEventListener('input',e=>{if(e.target.id==='wtxt'){S.wheel=e.target.value;save();drawWheel()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='pinIn'&&e.key==='Enter'){A.admLogin();return}if(e.target.matches('input,textarea,select'))return;if(G.s&&G.s.sy&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();syncTap();return}if(G.view==='bingo'&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();bgDraw();return}if(e.code==='Space'&&TM.act){e.preventDefault();tPause()}});
+
+/* ---------- เริ่มต้น ---------- */
+(async()=>{await DB.open();const d=await DB.get('state');if(d&&typeof d==='object'){S={...S,...d,set:{...S.set,...(d.set||{})},bingo:{...S.bingo,...(d.bingo||{})}};if(d.slogV!==3){S.slog=SLOG_TXT;S.slogV=3;S.slogSel=null}}try{G.admin=sessionStorage.getItem('ftgpAdm')===S.pin&&!!S.pin}catch(e){}route();document.fonts?.ready.then(()=>{if(G.view==='wheel')drawWheel()})})();
+}
+</script>
+</body>
+</html>
