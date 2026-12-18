@@ -74,6 +74,8 @@ label{display:block;font-weight:600;font-size:15px}label>input,label>select,labe
 .item .t{flex:1}
 .board{position:relative;margin:auto;max-width:900px;border-radius:18px;overflow:hidden;background:#000}
 .board img{display:block;width:100%}
+.board.rnd{aspect-ratio:16/10;background:#1c1533 repeating-linear-gradient(45deg,#241a44 0 18px,#1c1533 18px 36px)}
+.board.rnd .pbox{position:absolute}.board.rnd .pbox img{width:100%;height:100%;object-fit:contain}
 .tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr)}
 .tiles button{border-radius:0;border:2px solid var(--vi);background:var(--pk);color:#fff;font:600 clamp(16px,3vw,30px) Mitr,sans-serif;min-height:0;padding:0;transition:opacity .35s}
 .tiles button:nth-child(odd){background:#ff4d93}
@@ -246,14 +248,14 @@ const endHTML=t=>`<div class="bar"><h2>🏁 จบเกม ${t}</h2><button dat
 
 /* ---------- เปิดภาพ 30 ช่อง ---------- */
 function vPicSetup(){return `<div class="bar"><h2>🧩 เปิดภาพ 30 ช่อง</h2><button data-a="home">← หน้าเกม</button></div>
-${modeHTML()}<div class="panel"><div class="row"><label>เวลาตอบต่อ${UL()}<select id="qs">${secOpts(S.set.psec,[10,15,20,30,45,60])}</select></label><button class="primary" data-a="pStart" ${S.pics.length?'':'disabled'}>▶ เริ่มเกม (${S.pics.length} ภาพ)</button></div>
+${modeHTML()}<div class="panel"><div class="row"><label>เวลาตอบต่อ${UL()}<select id="qs">${secOpts(S.set.psec,[10,15,20,30,45,60])}</select></label><label>ตำแหน่งภาพ<select id="pmode">${[['center','ปกติ · ภาพเต็มกรอบ'],['rnd','ยาก · สุ่มตำแหน่ง ภาพเล็กลง'],['hard','ยากมาก · สุ่มตำแหน่ง ภาพเล็ก + เอียง']].map(([v,t])=>`<option value="${v}" ${(S.set.pmode||'rnd')===v?'selected':''}>${t}</option>`).join('')}</select></label><button class="primary" data-a="pStart" ${S.pics.length?'':'disabled'}>▶ เริ่มเกม (${S.pics.length} ภาพ)</button></div>
 <p class="note">กติกา: ทีมที่ได้ตาเลือกเปิด 1 ช่อง แล้วตอบ · ผิดหรือหมดเวลา ทีมถัดไปเปิดช่องเพิ่มแล้วตอบต่อ · คะแนน = 6 เมื่อเปิด ≤ 5 ช่อง แล้วลดลงเรื่อยๆ ขั้นต่ำ 1</p></div>
 <div class="panel adm"><h3 style="margin:0 0 8px">⚙️ Admin: อัปโหลดภาพ + ใส่คำตอบ</h3><div class="row"><label>เลือกภาพ (เลือกหลายภาพได้)<input id="pF" type="file" accept="image/*" multiple></label><label>คำตอบ (ถ้าเลือกหลายภาพ ใส่คำตอบทีหลังในรายการได้)<input id="pA" placeholder="เช่น ภูเขาไฟฟูจิ"></label><button data-a="pAdd">➕ เพิ่มภาพ</button></div>
 <div class="list" style="margin-top:12px">${S.pics.map(p=>`<div class="item"><img src="${esc(p.img)}" alt=""><input class="t pans" id="pa${p.id}" data-id="${p.id}" value="${esc(p.ans)}" placeholder="ใส่คำตอบ" aria-label="คำตอบ"><button data-a="pDel" data-id="${p.id}" aria-label="ลบ">🗑</button></div>`).join('')}</div>
 <p class="note">ภาพแตงโม และธงชาติ เป็นภาพตัวอย่าง ลบได้ · ภาพเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น</p></div>`}
 const ptsPic=()=>{const o=G.p.open.size;return o<=5?6:Math.max(1,6-Math.ceil((o-5)/5))};
 function vPicPlay(){const p=G.p,it=p.list[p.i];return `<div class="bar"><h2>🧩 เปิดภาพ 30 ช่อง</h2><span class="note" style="font-size:18px">ภาพ ${p.i+1} / ${p.list.length} · เปิดแล้ว ${p.open.size} ช่อง · ข้อนี้ได้ <b style="color:var(--pk)">${ptsPic()}</b> คะแนน</span><button data-a="quit">✕ ออก</button></div>
-${turnHTML()}<div class="board"><img src="${esc(it.img)}" alt="ภาพปริศนา"><div class="tiles">${Array.from({length:30},(_,i)=>`<button data-a="tile" data-i="${i}" class="${p.open.has(i)||p.done?'op':''}">${i+1}</button>`).join('')}</div></div>
+${turnHTML()}${(()=>{const ps=p.pos&&p.pos[p.i];return ps?`<div class="board rnd"><div class="pbox" style="left:${ps.l}%;top:${ps.t}%;width:${ps.w}%;height:${ps.h}%;transform:rotate(${ps.r}deg)"><img src="${esc(it.img)}" alt="ภาพปริศนา"></div>`:`<div class="board"><img src="${esc(it.img)}" alt="ภาพปริศนา">`})()}<div class="tiles">${Array.from({length:30},(_,i)=>`<button data-a="tile" data-i="${i}" class="${p.open.has(i)||p.done?'op':''}">${i+1}</button>`).join('')}</div></div>
 ${p.done?`<div class="stage" style="margin-top:14px;min-height:0"><div class="ans">${esc(it.ans||'(ไม่ได้ใส่คำตอบ)')}</div></div>`:''}
 <div class="ctl">${p.done?`<button class="primary" data-a="pNext" style="flex:1">${p.i+1<p.list.length?'⏭ ภาพต่อไป':'🏁 ดูสรุปผล'}</button>`:`<button class="ok" data-a="pRight">✔ ตอบถูก</button><button class="no" data-a="pWrong">✘ ผิด / ส่งต่อ</button><button data-a="pause" id="pauseBtn">⏸ พัก</button><button data-a="pReveal">👁 เฉลยภาพ</button>`}</div>`}
 
@@ -315,13 +317,13 @@ async function pLoad(s){pKill();P.s=s;
  const mk=(el,vid)=>new Promise(r=>{const p=new YT.Player(el,{width:480,height:270,videoId:vid,playerVars:{rel:0,playsinline:1},events:{onReady:()=>r(p)}})});
  P.y1=await mk('yt1',sYt(s));if(ytId(s.ytk)){P.y2=await mk('yt2',ytId(s.ytk));P.y2.mute()}return 'ok'}
 function pPlay(from){const s=P.s;if(P.k==='file'){if(!auInit())return;AU.ctx.resume();const a=$('#aud'),b=$('#aud2');a.currentTime=from;if(s.inst)b.currentTime=from;a.play().catch(()=>flash('กดเล่นอีกครั้ง'));if(s.inst)b.play().catch(()=>{})}
- else if(P.k==='yt'){P.y1.seekTo(from,true);P.y1.playVideo();if(P.y2){P.y2.seekTo(from+(+s.koff||0),true);P.y2.playVideo()}}}
+ else if(P.k==='yt'){P.y1.seekTo(from,true);P.y1.playVideo();if(P.y2){const k=from+(+s.koff||0);P.y2.seekTo(Math.max(0,k),true);if(k>=0)P.y2.playVideo();else P.y2.pauseVideo()}}}
 function pMode(m){if(P.k==='file')mix(m);else if(P.k==='yt'){if(m==='kara'){P.y1.mute();P.y2&&P.y2.unMute()}else{P.y1.unMute();P.y2&&P.y2.mute()}}}
 function pPause(on){if(P.k==='file'){const a=$('#aud'),b=$('#aud2');if(on){a.pause();b.pause()}else{a.play();if(P.s.inst)b.play()}}else if(P.k==='yt'){if(on){P.y1.pauseVideo();P.y2&&P.y2.pauseVideo()}else{P.y1.playVideo();P.y2&&P.y2.playVideo()}}}
 function pStop(){clearInterval(P.iv);if(P.k==='file'){$('#aud').pause();$('#aud2').pause()}else if(P.k==='yt'){try{P.y1.pauseVideo();P.y2&&P.y2.pauseVideo()}catch(e){}}}
 function pTime(){if(P.k==='file')return $('#aud').currentTime;if(P.k==='yt')return P.y1.getCurrentTime()||0;return 0}
 function pDur(){if(P.k==='file'){const d=$('#aud').duration;return isFinite(d)?d:0}if(P.k==='yt')return P.y1.getDuration()||0;return 0}
-function pSync(){const s=P.s,t=pTime();if(P.k==='file'&&s.inst){const b=$('#aud2');if(Math.abs(b.currentTime-t)>.15)b.currentTime=t}if(P.k==='yt'&&P.y2){const k=t+(+s.koff||0);if(Math.abs(P.y2.getCurrentTime()-k)>.4)P.y2.seekTo(k,true)}}
+function pSync(){const s=P.s,t=pTime();if(P.k==='file'&&s.inst){const b=$('#aud2');if(Math.abs(b.currentTime-t)>.15)b.currentTime=t}if(P.k==='yt'&&P.y2){try{const k=t+(+s.koff||0),st=P.y2.getPlayerState();if(k<0){if(st===1){P.y2.pauseVideo();P.y2.seekTo(0,true)}}else{if(st!==1&&!(G.s&&G.s.paused))P.y2.playVideo();if(Math.abs(P.y2.getCurrentTime()-k)>.4)P.y2.seekTo(k,true)}}catch(e){}}}
 function auStop(){pStop()}
 function setStat(t,c){const e=$('#sstat');if(e){e.innerHTML=t;e.dataset.c=c||''}}
 /* เนื้อร้องแบบคาราโอเกะ */
@@ -333,13 +335,13 @@ function drawLyr(t){const L=G.s.L;if(!L.length)return;let i=-1;for(let k=0;k<L.l
 function run(from,end,mode){const g=G.s,sg=segsOf(g.song);if(P.k!=='file'&&P.k!=='yt'){flash('เพลงนี้เล่นในหน้านี้ไม่ได้');return}if(P.k==='file'&&!auInit())return;pStop();tStop();
  g.mode=mode||'game';g.paused=false;g.li=-2;g.k=-2;g.lb=0;g.from=from;g.end=end;g.t0=performance.now();
  const first=g.mode==='game'&&inSegAt(sg,from)>=0?'kara':'vocal';pMode(first);pPlay(from);$('#spBtn')&&($('#spBtn').textContent='⏸ พัก');
- g.phase=P.k==='yt'?'wait':'play';g.sk=performance.now();if(g.phase==='wait')setStat('⏳ กำลังเปิดเพลงจาก YouTube…');
+ g.first=first;g.forceShown=0;g.phase=P.k==='yt'?'wait':'play';g.sk=performance.now();if(g.phase==='wait')setStat('⏳ กำลังเปิดเพลงจาก YouTube…');
  P.iv=setInterval(()=>{if(g.paused||!G.s)return;const t=pTime();
   if(g.phase==='wait'){let st=-1,st2=1,t2=0;try{st=P.y1.getPlayerState()}catch(e){}if(P.y2){try{st2=P.y2.getPlayerState();t2=P.y2.getCurrentTime()}catch(e){}}
-   const k2=from+(+P.s.koff||0),ok1=st===1&&Math.abs(t-from)<2.5,ok2=!P.y2||(st2===1&&Math.abs(t2-k2)<2.5);
+   const k2=from+(+P.s.koff||0),ok1=st===1&&Math.abs(t-from)<2.5,ok2=!P.y2||k2<.5||(st2===1&&Math.abs(t2-k2)<2.5);
    if(ok1&&ok2){g.phase='play';try{P.y1.setVolume(100);P.y2&&P.y2.setVolume(100)}catch(e){}pMode(first);g.t0=performance.now();return}
-   if(performance.now()-g.sk>1500){g.sk=performance.now();try{if(st===1&&!ok1)P.y1.seekTo(from,true);else if(st!==1)P.y1.playVideo();if(P.y2){if(st2===1&&!ok2)P.y2.seekTo(k2,true);else if(st2!==1)P.y2.playVideo()}}catch(e){}}
-   setStat(performance.now()-g.t0>3000?'⏳ รอ YouTube… ถ้ามีโฆษณา กด <b style="font-size:1em">“ข้ามโฆษณา / Skip”</b> ที่วิดีโอด้านล่าง':'⏳ กำลังเปิดเพลงจาก YouTube…');return}
+   if(performance.now()-g.sk>1500){g.sk=performance.now();try{if(st===1&&!ok1)P.y1.seekTo(from,true);else if(st!==1)P.y1.playVideo();if(P.y2&&k2>=.5){if(st2===1&&!ok2)P.y2.seekTo(k2,true);else if(st2!==1)P.y2.playVideo()}}catch(e){}}
+   if(performance.now()-g.t0>4000&&!g.forceShown){g.forceShown=1;setStat('⏳ รอ YouTube… ถ้ามีโฆษณาให้กดข้ามที่วิดีโอด้านล่าง หรือ <button data-a="sForce" class="primary" style="font-size:18px;min-height:44px;padding:6px 16px">▶ เริ่มเลย</button>')}else if(!g.forceShown)setStat('⏳ กำลังเปิดเพลงจาก YouTube…');return}
   pSync();drawLyr(t);if(performance.now()-g.t0<800)return;
   if(g.mode==='game'){const si=inSegAt(sg,t);
    if(si!==g.k){if(si>=0){pMode('kara');beep(1320,.25);g.segi=si;startSing(t,sg[si][1]||end||pDur());setStat(`🎹 เหลือแต่ดนตรี — ร้องต่อเลย! 🎤${sg.length>1?` (ฮุก ${si+1}/${sg.length})`:''}`,'sing')}else{pMode('vocal');if(g.k>=0){tStop();setStat('🎙️ เสียงนักร้องกลับมาแล้ว · ผู้ชมตัดสินฮุกที่แล้วได้เลย')}}g.k=si}
@@ -477,7 +479,9 @@ const A={
  rbReset:()=>{S.rebus=REBUS.map(([q,a])=>({id:uid(),q,a}));save();render()},
  pAdd:async()=>{const fs=[...$('#pF').files],a=$('#pA').value.trim();if(!fs.length){flash('เลือกภาพก่อน');return}flash('กำลังเพิ่มภาพ…');for(const f of fs){const img=await fileToImg(f);if(img)S.pics.push({id:uid(),img,ans:fs.length===1?a:''})}save();render()},
  pDel:b=>{S.pics=S.pics.filter(p=>p.id!==b.dataset.id);save();render()},
- pStart:()=>{S.set.psec=+$('#qs').value;save();G.p={list:shuffle(S.pics),i:0,open:new Set(),done:false};render();turnTimer(S.set.psec)},
+ pStart:()=>{S.set.psec=+$('#qs').value;S.set.pmode=$('#pmode').value;save();const list=shuffle(S.pics),m=S.set.pmode,R=(a,b)=>a+Math.random()*(b-a);
+  const pos=m==='center'?null:list.map(()=>{const w=m==='hard'?R(32,50):R(48,70),h=w*(m==='hard'?1.25:1.1);const hh=Math.min(h,90);return {w:+w.toFixed(1),h:+hh.toFixed(1),l:+R(0,100-w).toFixed(1),t:+R(0,100-hh).toFixed(1),r:m==='hard'?+R(-20,20).toFixed(1):0}});
+  G.p={list,pos,i:0,open:new Set(),done:false};render();turnTimer(S.set.psec)},
  tile:b=>{if(G.p.done)return;G.p.open.add(+b.dataset.i);beep(700,.06);render()},
  pRight:()=>{const p=ptsPic();tStop();addScore(G.turn,p);fanfare();flash(`🎉 ${T().n} ถูกต้อง! +${p}`);G.p.done=true;render()},
  pWrong:()=>{buzz();bigX();const p=T().n;nextTurn();flash(`✘ ${p} ผิด → ${T().n} เปิดช่องต่อ`);turnTimer(S.set.psec)},
@@ -502,6 +506,7 @@ const A={
  sWrong:()=>{pStop();tStop();const p=T().n;nextTurn();flash(`⏭ ${p} → ${T().n}`);const s=G.s.song,sg=segsOf(s),a=(sg[G.s.segi||0]||sg[0]||[s.start])[0];G.s.phase='idle';setStat(`🙈 ${esc(T().n)} หันหลังให้จอ แล้วเตรียมร้อง…`);setTimeout(()=>{if(G.s&&G.s.song===s)run(Math.max(s.start,a-8),endOf(s))},2500)},
  sBuzz:()=>{buzz();bigX();const g=G.s;if(g&&!g.paused&&['play','wait'].includes(g.phase)){A.sPause()}setStat('❌ ร้องผิด! · กด ⏸/▶ เล่นต่อ · ⏮ ให้ร้องใหม่ · หรือ ⏭ ส่งต่อ'+UL()+'ถัดไป','err')},
  fs:()=>toggleFS(),
+ sForce:()=>{const g=G.s;if(!g||g.phase!=='wait')return;g.phase='play';try{P.y1.playVideo();P.y1.setVolume(100);P.y2&&P.y2.setVolume(100)}catch(e){}pMode(g.first);g.t0=performance.now()},
  cStart,cEnd,
  cOk:()=>{G.c.got++;G.c.i++;beep(988,.12);render()},
  cSkip:()=>{G.c.i++;beep(330,.1);render()},
