@@ -195,7 +195,7 @@ function fileToImg(f,max=1280){return new Promise(res=>{const r=new FileReader()
 const CARDS=[
  ['slogan','🗺️','ทายคำขวัญจังหวัด','อ่านคำขวัญ แล้วทายว่าเป็นจังหวัดอะไร ตอบผิดหรือหมดเวลา ส่งต่อทีมถัดไปจนกว่าจะมีคนถูก','#ff3b5c'],
  ['pic','🧩','เปิดภาพ 30 ช่อง','เปิดทีละช่องแล้วทาย ยิ่งเปิดน้อยยิ่งได้คะแนนเยอะ Admin อัปโหลดภาพเองได้','#2f7bff'],
- ['song','🎤','ร้องเพลงคาราโอเกะ','หันหลังให้จอ พอถึงท่อนฮุกเสียงนักร้องหาย เหลือแต่ดนตรี ต้องร้องต่อให้ถูกจนจบท่อน','#9b5cff'],
+ ['song','🎤','ร้องเพลงคาราโอเกะ','หันหลังให้จอ พอถึงท่อนฮุกเพลงเงียบ ต้องร้องต่อให้ถูก เนื้อร้องขึ้นบนจอให้ผู้ชมตัดสิน','#9b5cff'],
  ['rebus','🤔','ทายสำนวนจากภาพปริศนา','ดูอีโมจิหรือรูปปริศนา แล้วทายสำนวน/คำ เพิ่มปริศนาเองได้','#f5a700'],
  ['chara','🙊','ใบ้คำ ห้ามพูด!','ทีมละ 60 วินาที ตัวแทนทำท่าใบ้ เพื่อนในทีมทายให้ได้มากที่สุด','#14b86a','เกมแนะนำ'],
  ['wheel','🎡','วงล้อสุ่มลงโทษ/รางวัล','หมุนวงล้อเลือกบทลงโทษ รางวัล หรือสุ่มคนขึ้นเล่น แก้รายการเองได้','#ff7a1a','เกมแนะนำ'],
@@ -285,16 +285,17 @@ function songForm(){const e=S.songs.find(s=>s.id===G.edit)||{},v=x=>esc(x??'');r
 <h4 style="margin:14px 0 4px">แหล่งเพลง: แบบ B YouTube (ใช้ได้เมื่อเปิดไฟล์แอปจากเว็บโฮสต์ ไม่ใช่ใน claude.ai)</h4>
 <div class="row"><label>ลิงก์ YouTube ต้นฉบับ (มีเสียงร้อง)<input id="s_y" value="${v(e.yt||e.link)}" placeholder="https://www.youtube.com/watch?v=..."></label><label>ลิงก์ YouTube เวอร์ชันคาราโอเกะ (ไม่บังคับ)<input id="s_yk" value="${v(e.ytk)}"></label><label style="flex:0 1 170px">คาราโอเกะเร็ว/ช้ากว่า (วินาที)<input id="s_ko" value="${v(e.koff||0)}" inputmode="decimal"></label></div>
 <p class="note" style="margin:4px 0 0">⚠️ <b>YouTube ตัดเฉพาะเสียงนักร้องเองไม่ได้</b> ต้องใส่ลิงก์ <b>เวอร์ชันคาราโอเกะ (ดนตรีล้วน)</b> ด้วย ถึงฮุกแอปจะสลับไปเปิดเสียงคลิปคาราโอเกะ ถ้าไม่ใส่ ถึงฮุกจะเงียบทั้งหมด · ไฟล์ MP3 ตัดเสียงนักร้องให้เองได้ · <a href="#" data-a="ytFind">🔍 หาเวอร์ชันคาราโอเกะใน YouTube</a></p>
+<label style="margin-top:12px">ช่วงฮุกให้เสียงเป็นแบบไหน<select id="s_hm"><option value="mute" ${hmOf(e)==='mute'?'selected':''}>🔇 ปิดเสียงทั้งหมด (เสียงร้อง+ดนตรี) เนื้อร้องยังขึ้นบนจอ · แนะนำ</option><option value="kara" ${hmOf(e)==='kara'?'selected':''}>🎹 เหลือแต่ดนตรี (ต้องมีไฟล์ดนตรีล้วน หรือลิงก์คาราโอเกะ)</option></select></label>
 <h4 style="margin:14px 0 4px">ช่วงเวลา (นาที:วินาที)</h4>
 <div class="row"><label>เริ่มเล่นที่<input id="s_s" value="${e.id?fmt(e.start):''}" placeholder="0:00 (พิมพ์ 0.30 ก็ได้ = 0:30)"></label><label>หยุดเพลงที่ (ว่าง = เล่นจนจบเพลง)<input id="s_e" value="${e.id&&endOf(e)?fmt(endOf(e)):''}" placeholder="3:30"></label></div>
-<label style="margin-top:10px">ช่วงตัดเสียงนักร้อง ให้ผู้แข่งขันร้องเอง (บรรทัดละ 1 ช่วง ใส่ได้หลายฮุก)<textarea id="s_h" rows="3" placeholder="1:05-1:35&#10;2:40-3:10">${e.id?esc(fmtSegs(segsOf(e))):''}</textarea></label>
+<label style="margin-top:10px">ช่วงฮุก ให้ผู้แข่งขันร้องเอง (บรรทัดละ 1 ช่วง ใส่ได้หลายฮุก)<textarea id="s_h" rows="3" placeholder="1:05-1:35&#10;2:40-3:10">${e.id?esc(fmtSegs(segsOf(e))):''}</textarea></label>
 <h4 style="margin:14px 0 4px">เนื้อร้อง (บรรทัดละ 1 ท่อน)</h4>
 <div class="row"><label>เนื้อร้องช่วงแรก<textarea id="s_l1" rows="6">${v(e.pre)}</textarea></label><label>เนื้อร้องช่วงต่อไป (ไม่บังคับ แยกช่องไว้ให้แก้ง่าย)<textarea id="s_l2" rows="6">${v(e.hook)}</textarea></label></div>
 <p class="note" style="margin:4px 0 0">บรรทัดที่อยู่ในช่วงตัดเสียงจะเป็น <b style="color:var(--pk)">สีชมพู</b> อัตโนมัติ ที่เหลือ <b style="color:#2f6bff">สีฟ้า</b> · ให้เนื้อขึ้นตรงเพลง: บันทึกเพลงก่อน แล้วกด ▶ เล่น → <b>⏱ จับจังหวะเนื้อร้อง</b> ฟังเพลงแล้วกดตามทีละบรรทัด หรือพิมพ์เวลาหน้าบรรทัดเอง เช่น <code>[1:05.5] ไม่ต้องพาใครมาเย้ยก็ได้</code></p>
 <div class="ctl"><button class="primary" data-a="sAdd">💾 ${e.id?'บันทึกการแก้ไข':'บันทึกเพลง'}</button>${e.id?'<button data-a="sCancel">ยกเลิกแก้ไข</button>':''}</div></div>`}
 function vSongSetup(){return `<div class="bar"><h2>🎤 ร้องเพลงคาราโอเกะ</h2><button data-a="home">← หน้าเกม</button></div>${modeHTML()}
-<div class="panel"><p style="margin-top:0"><b>วิธีเล่น:</b> ผู้แข่งขันยืนหันหลังให้จอ · เพลงเล่นพร้อมเนื้อร้องขึ้นสีตามจังหวะ · ถึงท่อนฮุก เสียงนักร้องหาย เหลือแต่ดนตรี ผู้แข่งขันต้องร้องต่อให้ถูกจนจบ · ผู้ชมดูเนื้อสีชมพูบนจอแล้วช่วยตัดสิน</p>
-<div class="list">${S.songs.length?S.songs.map(s=>{const ok=s.audio||(sYt(s)&&YT_OK);return `<div class="item"><span style="font-size:28px">${s.audio?'🎵':'▶️'}</span><span class="t"><b>${esc(s.title)}</b> ${s.artist?'— '+esc(s.artist):''}<br><span class="note">เริ่ม ${fmt(s.start)} · ตัดเสียง ${segsOf(s).map(([a,b])=>fmt(a)+(b?'–'+fmt(b):'')).join(', ')||'-'} · หยุด ${endOf(s)?fmt(endOf(s)):'ท้ายเพลง'}${!s.audio&&sYt(s)&&!ytId(s.ytk)?' · <b style="color:var(--no)">ไม่มีลิงก์คาราโอเกะ ช่วงฮุกจะเงียบ</b>':''} · ${/\[\d/.test(s.pre+s.hook)?'✅ จับจังหวะเนื้อแล้ว':'⏱ ยังไม่จับจังหวะเนื้อ'}${ok?'':' · <b style="color:var(--no)">⚠️ เพลงจาก YouTube เล่นใน claude.ai ไม่ได้ ใส่ไฟล์เพลงแทน</b>'}</span></span><button class="primary" data-a="sPlay" data-id="${s.id}" style="font-size:16px;min-height:46px">▶ เล่น</button><button class="adm" data-a="sEdit" data-id="${s.id}" aria-label="แก้ไข">✏️</button><button class="adm" data-a="sDel" data-id="${s.id}" aria-label="ลบ">🗑</button></div>`}).join(''):'<p class="note">ยังไม่มีเพลง เพิ่มเพลงด้านล่างได้เลย</p>'}</div></div>
+<div class="panel"><p style="margin-top:0"><b>วิธีเล่น:</b> ผู้แข่งขันยืนหันหลังให้จอ · เพลงเล่นพร้อมเนื้อร้องขึ้นสีตามจังหวะ · ถึงท่อนฮุก เสียงเพลงจะเงียบ ผู้แข่งขันต้องร้องต่อเอง เนื้อร้องสีชมพูยังขึ้นบนจอให้ผู้ชมช่วยตัดสิน · พ้นฮุกแล้วเพลงดังต่อ</p>
+<div class="list">${S.songs.length?S.songs.map(s=>{const ok=s.audio||(sYt(s)&&YT_OK);return `<div class="item"><span style="font-size:28px">${s.audio?'🎵':'▶️'}</span><span class="t"><b>${esc(s.title)}</b> ${s.artist?'— '+esc(s.artist):''}<br><span class="note">เริ่ม ${fmt(s.start)} · ตัดเสียง ${segsOf(s).map(([a,b])=>fmt(a)+(b?'–'+fmt(b):'')).join(', ')||'-'} · หยุด ${endOf(s)?fmt(endOf(s)):'ท้ายเพลง'}${hmOf(s)==='mute'?' · ฮุก: 🔇 ปิดเสียง':' · ฮุก: 🎹 ดนตรีล้วน'} · ${/\[\d/.test(s.pre+s.hook)?'✅ จับจังหวะเนื้อแล้ว':'<b style="color:var(--no)">⏱ ยังไม่จับจังหวะเนื้อ (เนื้อจะไม่ตรงเพลง)</b>'}${ok?'':' · <b style="color:var(--no)">⚠️ เพลงจาก YouTube เล่นใน claude.ai ไม่ได้ ใส่ไฟล์เพลงแทน</b>'}</span></span><button class="primary" data-a="sPlay" data-id="${s.id}" style="font-size:16px;min-height:46px">▶ เล่น</button><button class="adm" data-a="sEdit" data-id="${s.id}" aria-label="แก้ไข">✏️</button><button class="adm" data-a="sDel" data-id="${s.id}" aria-label="ลบ">🗑</button></div>`}).join(''):'<p class="note">ยังไม่มีเพลง เพิ่มเพลงด้านล่างได้เลย</p>'}</div></div>
 ${adm()?songForm():''}`}
 function vSongPlay(){const s=G.s.song,yt=!s.audio&&sYt(s);return `<div class="bar"><h2>🎤 ${esc(s.title)}${s.artist?` <span class="note" style="font-size:20px">${esc(s.artist)}</span>`:''}</h2><button data-a="sBack">← รายชื่อเพลง</button></div>
 ${turnHTML()}<div class="sstat" id="sstat">⏳ กำลังโหลดเพลง…</div>
@@ -303,7 +304,7 @@ ${turnHTML()}<div class="sstat" id="sstat">⏳ กำลังโหลดเพ
 <div class="ctl" id="playCtl"><button class="primary" data-a="sGo">▶ เริ่มเพลง</button><button data-a="sPause" id="spBtn">⏸ พัก</button><button data-a="sLead">⏮ เล่นก่อนฮุกนี้ใหม่ (8 วิ)</button><button data-a="sRev">🔊 ฟังเฉลยฮุกนี้</button><button data-a="fs">⛶ เต็มจอ</button><button class="adm" data-a="sSync">⏱ จับจังหวะเนื้อร้อง</button></div>
 <div class="ctl"><button class="ok" data-a="sRight">✔ ร้องถูก +2</button><button class="no" data-a="sBuzz" style="font-size:24px">❌ ผิด! (เสียงเตือน)</button><button data-a="sWrong">⏭ ส่งต่อ${UL()}ถัดไป</button></div>
 <p class="note">ปุ่มลัด: <b>X</b> = ผิด! · <b>Space</b> = พัก/เล่นต่อ · <b>F</b> = เต็มจอ</p>
-${yt?`<div class="ytw"><div><div id="yt1"></div><div class="note">ต้นฉบับ · ถ้ามีโฆษณา กด Skip ที่วิดีโอนี้ แอปจะรอจนเพลงเริ่มเอง</div></div>${ytId(s.ytk)?`<div><div id="yt2"></div><span class="note">คาราโอเกะ</span></div>`:''}</div>`:''}`}
+${yt?`<div class="ytw"><div><div id="yt1"></div><div class="note">ต้นฉบับ · ถ้ามีโฆษณา กด Skip ที่วิดีโอนี้ แอปจะรอจนเพลงเริ่มเอง</div></div>${hmOf(s)==='kara'&&ytId(s.ytk)?`<div><div id="yt2"></div><span class="note">คาราโอเกะ</span></div>`:''}</div>`:''}`}
 /* เครื่องเล่น: ไฟล์เสียง หรือ YouTube */
 const AU={ctx:null,url:'',url2:''};const P={k:'',y1:null,y2:null,iv:0,s:null};
 function auInit(){if(AU.ctx)return true;try{const C=new(window.AudioContext||window.webkitAudioContext)(),a=$('#aud'),b=$('#aud2');
@@ -311,17 +312,18 @@ function auInit(){if(AU.ctx)return true;try{const C=new(window.AudioContext||win
  AU.gN=C.createGain();AU.gK=C.createGain();AU.gK.gain.value=0;src.connect(AU.gN).connect(C.destination);
  src.connect(sp);sp.connect(gl,0);sp.connect(gr,1);gl.connect(AU.gK);gr.connect(AU.gK);src.connect(lp).connect(lg).connect(AU.gK);AU.gK.connect(C.destination);
  const sb=C.createMediaElementSource(b);AU.gB=C.createGain();AU.gB.gain.value=0;sb.connect(AU.gB).connect(C.destination);AU.ctx=C;return true}catch(e){flash('เบราว์เซอร์นี้เล่นไม่ได้');return false}}
-function mix(m){const s=P.s,t=AU.ctx.currentTime,set=(g,v)=>g.gain.setTargetAtTime(v,t,.06);set(AU.gN,m==='vocal'?1:0);set(AU.gK,m==='kara'&&!s.inst?1:0);set(AU.gB,m==='kara'&&s.inst?1:0)}
+function mix(m){const s=P.s,t=AU.ctx.currentTime,set=(g,v)=>g.gain.setTargetAtTime(v,t,.06);set(AU.gN,m==='vocal'?1:0);set(AU.gK,m==='kara'&&!s.inst?1:0);set(AU.gB,m==='kara'&&s.inst?1:0)}/* m==='mute' -> all 0 */
 function pKill(){clearInterval(P.iv);$('#aud').pause();$('#aud2').pause();if(AU.url)URL.revokeObjectURL(AU.url);if(AU.url2)URL.revokeObjectURL(AU.url2);AU.url=AU.url2='';try{P.y1&&P.y1.destroy();P.y2&&P.y2.destroy()}catch(e){}P.y1=P.y2=null;P.k=''}
 async function pLoad(s){pKill();P.s=s;
  if(s.audio){P.k='file';const a=$('#aud'),b=$('#aud2');AU.url=URL.createObjectURL(s.audio);a.src=AU.url;if(s.inst){AU.url2=URL.createObjectURL(s.inst);b.src=AU.url2}return 'ok'}
  if(!sYt(s))return 'ไม่มีไฟล์เพลง';if(!YT_OK)return 'yt-block';
  try{await ytApi()}catch(e){return 'yt-block'}P.k='yt';
  const mk=(el,vid)=>new Promise(r=>{const p=new YT.Player(el,{width:480,height:270,videoId:vid,playerVars:{rel:0,playsinline:1},events:{onReady:()=>r(p)}})});
- P.y1=await mk('yt1',sYt(s));if(ytId(s.ytk)){P.y2=await mk('yt2',ytId(s.ytk));P.y2.mute()}return 'ok'}
+ P.y1=await mk('yt1',sYt(s));if(hmOf(s)==='kara'&&ytId(s.ytk)){P.y2=await mk('yt2',ytId(s.ytk));P.y2.mute()}return 'ok'}
 function pPlay(from){const s=P.s;if(P.k==='file'){if(!auInit())return;AU.ctx.resume();const a=$('#aud'),b=$('#aud2');a.currentTime=from;if(s.inst)b.currentTime=from;a.play().catch(()=>flash('กดเล่นอีกครั้ง'));if(s.inst)b.play().catch(()=>{})}
  else if(P.k==='yt'){P.y1.seekTo(from,true);P.y1.playVideo();if(P.y2){const k=from+(+s.koff||0);P.y2.seekTo(Math.max(0,k),true);if(k>=0)P.y2.playVideo();else P.y2.pauseVideo()}}}
-function pMode(m){if(P.k==='file')mix(m);else if(P.k==='yt'){if(m==='kara'){P.y1.mute();P.y2&&P.y2.unMute()}else{P.y1.unMute();P.y2&&P.y2.mute()}}}
+const hmOf=s=>s&&s.hm==='kara'?'kara':'mute';
+function pMode(m){if(m==='kara'&&hmOf(P.s)==='mute')m='mute';if(P.k==='file')mix(m);else if(P.k==='yt'){try{if(m==='kara'){P.y1.mute();P.y2&&P.y2.unMute()}else if(m==='mute'){P.y1.mute();P.y2&&P.y2.mute()}else{P.y1.unMute();P.y2&&P.y2.mute()}}catch(e){}}}
 function pPause(on){if(P.k==='file'){const a=$('#aud'),b=$('#aud2');if(on){a.pause();b.pause()}else{a.play();if(P.s.inst)b.play()}}else if(P.k==='yt'){if(on){P.y1.pauseVideo();P.y2&&P.y2.pauseVideo()}else{P.y1.playVideo();P.y2&&P.y2.playVideo()}}}
 function pStop(){clearInterval(P.iv);if(P.k==='file'){$('#aud').pause();$('#aud2').pause()}else if(P.k==='yt'){try{P.y1.pauseVideo();P.y2&&P.y2.pauseVideo()}catch(e){}}}
 function pTime(){if(P.k==='file')return $('#aud').currentTime;if(P.k==='yt')return P.y1.getCurrentTime()||0;return 0}
@@ -347,7 +349,7 @@ function run(from,end,mode){const g=G.s,sg=segsOf(g.song);if(P.k!=='file'&&P.k!=
    if(performance.now()-g.t0>4000&&!g.forceShown){g.forceShown=1;setStat('⏳ รอ YouTube… ถ้ามีโฆษณาให้กดข้ามที่วิดีโอด้านล่าง หรือ <button data-a="sForce" class="primary" style="font-size:18px;min-height:44px;padding:6px 16px">▶ เริ่มเลย</button>')}else if(!g.forceShown)setStat('⏳ กำลังเปิดเพลงจาก YouTube…');return}
   pSync();drawLyr(t);if(performance.now()-g.t0<800)return;
   if(g.mode==='game'){const si=inSegAt(sg,t);
-   if(si!==g.k){if(si>=0){pMode('kara');beep(1320,.25);g.segi=si;startSing(t,sg[si][1]||end||pDur());setStat(`🎹 เหลือแต่ดนตรี — ร้องต่อเลย! 🎤${sg.length>1?` (ฮุก ${si+1}/${sg.length})`:''}`,'sing')}else{pMode('vocal');if(g.k>=0){tStop();setStat('🎙️ เสียงนักร้องกลับมาแล้ว · ผู้ชมตัดสินฮุกที่แล้วได้เลย')}}g.k=si}
+   if(si!==g.k){if(si>=0){pMode('kara');beep(1320,.25);g.segi=si;startSing(t,sg[si][1]||end||pDur());setStat(`${hmOf(g.song)==='mute'?'🔇 ปิดเสียงแล้ว — ร้องต่อเลย! ผู้ชมดูเนื้อบนจอ':'🎹 เหลือแต่ดนตรี — ร้องต่อเลย!'} 🎤${sg.length>1?` (ฮุก ${si+1}/${sg.length})`:''}`,'sing')}else{pMode('vocal');if(g.k>=0){tStop();setStat('🔊 เสียงเพลงกลับมาแล้ว · ผู้ชมตัดสินฮุกที่แล้วได้เลย')}}g.k=si}
    if(si<0){const ns=sg.find(([a])=>a>t);if(ns){const left=Math.ceil(ns[0]-t);if(left<=15){setStat(`🙈 หันหลังให้จอ! · ตัดเสียงร้องในอีก <b>${left}</b> วิ`);if(left<=3&&left>0&&left!==g.lb){g.lb=left;beep(880,.08)}}else if(g.k<0||performance.now()-g.t0>6000)setStat(`🎶 ฟังเพลง… ฮุกถัดไปในอีก ${left} วิ`)}}}
   else if(g.mode==='reveal')setStat('🔊 เฉลย: ฟังต้นฉบับ');
   else if(g.mode==='sync')syncDraw();
@@ -498,7 +500,7 @@ const A={
  pNext:()=>{const p=G.p;p.i++;p.open=new Set();p.done=false;if(p.i>=p.list.length){p.end=true;render();return}nextTurn();render();turnTimer(S.set.psec)},
   sAdd:()=>{const t=$('#s_t').value.trim(),y=$('#s_y').value.trim(),f=$('#s_f').files[0],f2=$('#s_f2').files[0],old=S.songs.find(s=>s.id===G.edit);if(!t){flash('ใส่ชื่อเพลง');return}if(!f&&!old?.audio&&!ytId(y)){flash('ใส่ไฟล์เพลง หรือลิงก์ YouTube');return}
   const st=toSec($('#s_s').value),en=toSec($('#s_e').value),sg=parseSegs($('#s_h').value);if(!sg.length){flash('ใส่ช่วงตัดเสียงร้องอย่างน้อย 1 ช่วง เช่น 1:05-1:35');return}if(sg.some(([a,b])=>a<=st||(b&&b<=a)||(en&&a>=en))){flash('ช่วงตัดเสียงต้องอยู่หลังเวลาเริ่ม และก่อนเวลาหยุดเพลง');return}if(sg.some(([a,b])=>b&&b-a<3)){flash('ช่วงตัดเสียงสั้นเกินไป (น้อยกว่า 3 วิ) ตรวจเวลาอีกครั้ง');return}
-  const d={id:old?.id||uid(),title:t,artist:$('#s_ar').value.trim(),yt:y,ytk:$('#s_yk').value.trim(),koff:+$('#s_ko').value||0,audio:f||old?.audio||null,inst:f2||old?.inst||null,start:st,end:en,segs:sg,stop:sg[0][0],hookEnd:en,pre:$('#s_l1').value,hook:$('#s_l2').value};
+  const d={id:old?.id||uid(),hm:$('#s_hm').value,title:t,artist:$('#s_ar').value.trim(),yt:y,ytk:$('#s_yk').value.trim(),koff:+$('#s_ko').value||0,audio:f||old?.audio||null,inst:f2||old?.inst||null,start:st,end:en,segs:sg,stop:sg[0][0],hookEnd:en,pre:$('#s_l1').value,hook:$('#s_l2').value};
   if(old)S.songs[S.songs.indexOf(old)]=d;else S.songs.push(d);G.edit=null;save();flash('🎵 บันทึกเพลงแล้ว');render()},
  ytFind:()=>{const q=(($('#s_t')?.value||'')+' '+($('#s_ar')?.value||'')+' คาราโอเกะ karaoke').trim();const a=document.createElement('a');a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(q);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()},
  sDel:b=>{S.songs=S.songs.filter(s=>s.id!==b.dataset.id);save();render()},
