@@ -34,7 +34,7 @@ header button{background:#fff;color:var(--pk);border-color:#fff}
 .team b{font:600 22px Mitr,sans-serif;min-width:2ch;text-align:center}
 .team button{min-height:34px;width:34px;padding:0;border-radius:10px;background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
 </style>
-<header><div class="in"><h1 data-a="home"><span id="htitle">Family Trip Game Party 🎉</span><small id="hsub">เกมรวมฮา ทริปประจำปี</small></h1><button data-a="go" data-v="teams">👥 ผู้เล่น/ทีม</button><button data-a="fs" title="เต็มจอ">⛶ เต็มจอ</button><button data-a="go" data-v="admin" id="admBtn">⚙️ Admin</button></div></header>
+<header><div class="in"><h1 data-a="home"><span id="htitle">Family Trip Game Party 🎉</span><small id="hsub">เกมรวมฮา ทริปประจำปี</small></h1><button data-a="go" data-v="teams">👥 ผู้เล่น/ทีม</button><button data-a="muT" id="muBtn">🎵 ดนตรี</button><button data-a="fs" title="เต็มจอ">⛶ เต็มจอ</button><button data-a="go" data-v="admin" id="admBtn">⚙️ Admin</button></div></header>
 <div id="scores"><div class="in"></div></div>
 
 <style>
@@ -151,7 +151,7 @@ const DB={db:null,
  open(){return new Promise(r=>{try{const q=indexedDB.open('ftgp',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})},
  get(k){return new Promise(r=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}})},
  set(k,v){try{this.db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}};
-let S={title:'Family Trip Game Party 🎉',sub:'เกมรวมฮา ทริปประจำปี · สะสมคะแนน',mode:'team',teams:[{n:'ทีมแดง',s:0},{n:'ทีมน้ำเงิน',s:0},{n:'ทีมเขียว',s:0},{n:'ทีมเหลือง',s:0}],solo:[1,2,3,4,5,6].map(i=>({n:'ผู้เล่น '+i,s:0})),pin:'',hide:[],bingo:{min:1,max:75,drawn:[],auto:5,speak:true},slog:SLOG_TXT,slogV:3,slogSel:null,pics:SAMPLE_PICS,rebus:REBUS.map(([q,a])=>({id:uid(),q,a})),songs:[],wheel:WHEEL['บทลงโทษ'],set:{n:10,sec:30,psec:30,csec:60,ord:'rand',cats:['สัตว์','อาชีพ','อาหาร']}};
+let S={music:true,mvol:.5,title:'Family Trip Game Party 🎉',sub:'เกมรวมฮา ทริปประจำปี · สะสมคะแนน',mode:'team',teams:[{n:'ทีมแดง',s:0},{n:'ทีมน้ำเงิน',s:0},{n:'ทีมเขียว',s:0},{n:'ทีมเหลือง',s:0}],solo:[1,2,3,4,5,6].map(i=>({n:'ผู้เล่น '+i,s:0})),pin:'',hide:[],bingo:{min:1,max:75,drawn:[],auto:5,speak:true},slog:SLOG_TXT,slogV:3,slogSel:null,pics:SAMPLE_PICS,rebus:REBUS.map(([q,a])=>({id:uid(),q,a})),songs:[],wheel:WHEEL['บทลงโทษ'],set:{n:10,sec:30,psec:30,csec:60,ord:'rand',cats:['สัตว์','อาชีพ','อาหาร']}};
 const DEF0=JSON.stringify(S);
 let svT;const save=()=>{clearTimeout(svT);svT=setTimeout(()=>DB.set('state',S),300)};
 
@@ -269,7 +269,7 @@ const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const YT_OK=!location.href.startsWith('about:');
 const sYt=s=>ytId(s.yt||s.link);
 let ytP=null;function ytApi(){if(ytP)return ytP;ytP=new Promise((res,rej)=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=()=>res();const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>rej();document.head.appendChild(sc);setTimeout(()=>rej(),9000)});ytP.catch(()=>{ytP=null});return ytP}
-const parseL=(txt,a,b)=>{const L=String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);return m?{t:+m[1]*60+(+m[2]),x:m[3]}:{t:null,x:l}});const n=L.length;L.forEach((l,i)=>{if(l.t==null)l.t=a+(b-a)*i/Math.max(1,n)});return L};
+const parseL=(txt,a,b)=>{const L=String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);return m?{t:+m[1]*60+(+m[2]),x:m[3]}:{t:null,x:l}});const w=L.map(l=>Math.max(4,[...l.x.replace(/\s/g,'')].length)+3),tot=w.reduce((x,y)=>x+y,0)||1;let c=0;L.forEach((l,i)=>{if(l.t==null)l.t=a+(b-a)*c/tot;c+=w[i]});return L};
 const clean=txt=>String(txt||'').split('\n').map(l=>l.trim().replace(/^\[\d+:\d+(?:\.\d+)?\]\s*/,'')).filter(Boolean);
 const segsOf=s=>s.segs&&s.segs.length?s.segs:(s.stop?[[s.stop,s.hookEnd||0]]:[]);
 const endOf=s=>s.segs?(s.end||0):(s.hookEnd||0);
@@ -303,7 +303,8 @@ ${turnHTML()}<div class="sstat" id="sstat">⏳ กำลังโหลดเพ
 <div id="syncP" class="panel" hidden style="margin-top:14px;text-align:center"><div class="note">⏱ จับจังหวะเนื้อร้อง: ฟังเพลง แล้วกดปุ่ม (หรือ Spacebar) ตอนที่นักร้อง <b>เริ่มร้อง</b> แต่ละบรรทัด</div><div class="end" id="syncN" style="margin:10px 0"></div><div class="ctl" style="justify-content:center"><button class="primary" data-a="sTap" style="font-size:26px;min-height:80px;min-width:260px">👆 แตะ!</button><button data-a="sSync">↺ เริ่มจับใหม่</button><button data-a="sSyncX">✕ ยกเลิก</button></div></div>
 <div class="ctl" id="playCtl"><button class="primary" data-a="sGo">▶ เริ่มเพลง</button><button data-a="sPause" id="spBtn">⏸ พัก</button><button data-a="sLead">⏮ เล่นก่อนฮุกนี้ใหม่ (8 วิ)</button><button data-a="sRev">🔊 ฟังเฉลยฮุกนี้</button><button data-a="fs">⛶ เต็มจอ</button><button class="adm" data-a="sSync">⏱ จับจังหวะเนื้อร้อง</button></div>
 <div class="ctl"><button class="ok" data-a="sRight">✔ ร้องถูก +2</button><button class="no" data-a="sBuzz" style="font-size:24px">❌ ผิด! (เสียงเตือน)</button><button data-a="sWrong">⏭ ส่งต่อ${UL()}ถัดไป</button></div>
-<p class="note">ปุ่มลัด: <b>X</b> = ผิด! · <b>Space</b> = พัก/เล่นต่อ · <b>F</b> = เต็มจอ</p>
+<div class="ctl adm" style="align-items:center"><span class="note">ปรับเนื้อร้องให้ตรงเสียง:</span><button data-a="loff" data-d="0.5">⏪ เนื้อขึ้นเร็วขึ้น 0.5 วิ</button><button data-a="loff" data-d="-0.5">⏩ เนื้อขึ้นช้าลง 0.5 วิ</button><b id="loffV">${(+s.loff||0)>0?'+':''}${(+s.loff||0).toFixed(1)} วิ</b></div>
+<p class="note">ปุ่มลัด: <b>X</b> = ผิด! · <b>Space</b> = พัก/เล่นต่อ · <b>F</b> = เต็มจอ · <b>[ ]</b> = เลื่อนเนื้อเร็ว/ช้า · เนื้อยังไม่ตรงทั้งเพลง? ใช้ ⏱ จับจังหวะเนื้อร้อง แม่นที่สุด</p>
 ${yt?`<div class="ytw"><div><div id="yt1"></div><div class="note">ต้นฉบับ · ถ้ามีโฆษณา กด Skip ที่วิดีโอนี้ แอปจะรอจนเพลงเริ่มเอง</div></div>${hmOf(s)==='kara'&&ytId(s.ytk)?`<div><div id="yt2"></div><span class="note">คาราโอเกะ</span></div>`:''}</div>`:''}`}
 /* เครื่องเล่น: ไฟล์เสียง หรือ YouTube */
 const AU={ctx:null,url:'',url2:''};const P={k:'',y1:null,y2:null,iv:0,s:null};
@@ -347,7 +348,7 @@ function run(from,end,mode){const g=G.s,sg=segsOf(g.song);if(P.k!=='file'&&P.k!=
    if(ok1&&ok2){g.phase='play';try{P.y1.setVolume(100);P.y2&&P.y2.setVolume(100)}catch(e){}pMode(first);g.t0=performance.now();return}
    if(performance.now()-g.sk>1500){g.sk=performance.now();try{if(st===1&&!ok1)P.y1.seekTo(from,true);else if(st!==1)P.y1.playVideo();if(P.y2&&k2>=.5){if(st2===1&&!ok2)P.y2.seekTo(k2,true);else if(st2!==1)P.y2.playVideo()}}catch(e){}}
    if(performance.now()-g.t0>4000&&!g.forceShown){g.forceShown=1;setStat('⏳ รอ YouTube… ถ้ามีโฆษณาให้กดข้ามที่วิดีโอด้านล่าง หรือ <button data-a="sForce" class="primary" style="font-size:18px;min-height:44px;padding:6px 16px">▶ เริ่มเลย</button>')}else if(!g.forceShown)setStat('⏳ กำลังเปิดเพลงจาก YouTube…');return}
-  pSync();drawLyr(t);if(performance.now()-g.t0<800)return;
+  pSync();drawLyr(t+(+g.song.loff||0));if(performance.now()-g.t0<800)return;
   if(g.mode==='game'){const si=inSegAt(sg,t);
    if(si!==g.k){if(si>=0){pMode('kara');beep(1320,.25);g.segi=si;startSing(t,sg[si][1]||end||pDur());setStat(`${hmOf(g.song)==='mute'?'🔇 ปิดเสียงแล้ว — ร้องต่อเลย! ผู้ชมดูเนื้อบนจอ':'🎹 เหลือแต่ดนตรี — ร้องต่อเลย!'} 🎤${sg.length>1?` (ฮุก ${si+1}/${sg.length})`:''}`,'sing')}else{pMode('vocal');if(g.k>=0){tStop();setStat('🔊 เสียงเพลงกลับมาแล้ว · ผู้ชมตัดสินฮุกที่แล้วได้เลย')}}g.k=si}
    if(si<0){const ns=sg.find(([a])=>a>t);if(ns){const left=Math.ceil(ns[0]-t);if(left<=15){setStat(`🙈 หันหลังให้จอ! · ตัดเสียงร้องในอีก <b>${left}</b> วิ`);if(left<=3&&left>0&&left!==g.lb){g.lb=left;beep(880,.08)}}else if(g.k<0||performance.now()-g.t0>6000)setStat(`🎶 ฟังเพลง… ฮุกถัดไปในอีก ${left} วิ`)}}}
@@ -359,7 +360,7 @@ function startSing(t,e){const len=Math.max(1,Math.round((e||pDur()||t+30)-t));tS
 function syncStart(){const s=G.s.song,pre=clean(s.pre),hk=clean(s.hook);if(!pre.length&&!hk.length){flash('ยังไม่มีเนื้อร้อง ให้ใส่ในหน้าแก้ไขก่อน');return}G.s.sy={pre,hk,lines:[...pre,...hk],tm:[],i:0};$('#syncP').hidden=false;$('#playCtl').hidden=true;run(s.start,endOf(s),'sync');setStat('⏱ กำลังจับจังหวะเนื้อร้อง');syncDraw()}
 function syncDraw(){const y=G.s.sy;if(!y)return;$('#syncN').innerHTML=y.i<y.lines.length?`บรรทัด ${y.i+1}/${y.lines.length}: <span style="color:${y.i>=y.pre.length?'var(--pk)':'#2f6bff'}">${esc(y.lines[y.i])}</span>`:'✅ ครบทุกบรรทัดแล้ว'}
 function syncTap(){const y=G.s.sy;if(!y||y.i>=y.lines.length)return;y.tm.push(pTime());y.i++;beep(990,.05);syncDraw();if(y.i>=y.lines.length)setTimeout(syncDone,400)}
-function syncDone(){const y=G.s.sy;if(!y)return;pStop();const s=G.s.song;if(y.tm.length===y.lines.length){s.pre=y.pre.map((x,i)=>stamp(y.tm[i])+' '+x).join('\n');s.hook=y.hk.map((x,i)=>stamp(y.tm[y.pre.length+i])+' '+x).join('\n');save();G.s.L=lyricsOf(s);flash('✅ บันทึกจังหวะเนื้อร้องแล้ว')}else flash('ยังแตะไม่ครบ ไม่ได้บันทึก');syncExit()}
+function syncDone(){const y=G.s.sy;if(!y)return;pStop();const s=G.s.song;if(y.tm.length===y.lines.length){s.pre=y.pre.map((x,i)=>stamp(y.tm[i])+' '+x).join('\n');s.hook=y.hk.map((x,i)=>stamp(y.tm[y.pre.length+i])+' '+x).join('\n');s.loff=0;save();G.s.L=lyricsOf(s);flash('✅ บันทึกจังหวะเนื้อร้องแล้ว')}else flash('ยังแตะไม่ครบ ไม่ได้บันทึก');syncExit()}
 function syncExit(){G.s.sy=null;$('#syncP').hidden=true;$('#playCtl').hidden=false;G.s.phase='idle';G.s.li=-2;drawLyr(-1);setStat('🙈 ผู้แข่งขัน ยืนหันหลังให้จอ แล้วกด ▶ เริ่มเพลง')}
 async function songEnter(s){G.s={song:s,phase:'idle',L:lyricsOf(s)};G.edit=null;render();const r=await pLoad(s);if(!G.s||G.s.song!==s)return;
  if(r==='ok')setStat('🙈 ผู้แข่งขัน ยืนหันหลังให้จอ แล้วกด ▶ เริ่มเพลง');else if(r==='yt-block')setStat('⚠️ เพลงนี้เป็นลิงก์ YouTube ซึ่ง claude.ai ไม่ยอมให้เล่น · กลับไปที่รายชื่อเพลง กด ✏️ แล้วใส่ไฟล์เพลง (MP3) ในช่อง “ไฟล์ต้นฉบับ”','err');else setStat('⚠️ '+r,'err')}
@@ -414,6 +415,7 @@ function vAdmin(){if(S.pin&&!G.admin)return `<div class="bar"><h2>🔐 เข้
 <div class="panel"><h3 style="margin-top:0">🔑 รหัส Admin</h3><p class="note">${S.pin?'ตั้งรหัสแล้ว · คนที่ไม่ได้เข้าสู่ระบบจะเล่นได้อย่างเดียว แก้ไขอะไรไม่ได้':'ยังไม่ได้ตั้งรหัส · ตอนนี้ทุกคนแก้ไขได้ทุกอย่าง'}</p>
 <label>${S.pin?'รหัสใหม่':'ตั้งรหัส'} (อย่างน้อย 4 ตัว)<input id="pinNew" type="password" inputmode="numeric" autocomplete="new-password"></label><div class="ctl"><button class="primary" data-a="pinSet">💾 บันทึกรหัส</button>${S.pin?'<button data-a="pinDel">ลบรหัส</button>':''}</div>
 <p class="note">ใช้กันคนกดแก้ไขโดยไม่ตั้งใจระหว่างเล่น ไม่ใช่ระบบความปลอดภัยจริง</p></div>
+<div class="panel"><h3 style="margin-top:0">🎵 ดนตรีประกอบ</h3><p class="note">ดนตรีสร้างสดในแอป เปลี่ยนสไตล์ตามเกม และเปลี่ยนคีย์/ลายไปเรื่อยๆ · ตอนเหลือเวลา ≤ 10 วิ จะเร่งจังหวะให้ลุ้นขึ้น · เกมร้องเพลงจะปิดดนตรีเอง</p><label>ความดัง<input id="mvol" type="range" min="0" max="1" step="0.05" value="${S.mvol??.5}" style="padding:0"></label><div class="ctl"><button data-a="muT">${S.music?'🔇 ปิดดนตรี':'🎵 เปิดดนตรี'}</button></div></div>
 <div class="panel"><h3 style="margin-top:0">🏷️ ชื่องาน</h3><label>ชื่อหัวเว็บ<input id="tIn" value="${esc(S.title)}"></label><label style="margin-top:8px">คำโปรย<input id="sIn" value="${esc(S.sub)}"></label><div class="ctl"><button data-a="titleSave">💾 บันทึก</button></div></div>
 <div class="panel"><h3 style="margin-top:0">🎮 เกมที่แสดงบนหน้าแรก</h3><div class="list">${CARDS.map(c=>`<label class="slit"><input type="checkbox" class="hidec" data-k="${c[0]}" ${S.hide.includes(c[0])?'':'checked'}><span>${c[1]} ${c[2]}</span></label>`).join('')}</div><p class="note">ปิดเกมที่ยังไม่อยากให้เห็นได้ เช่น เกมที่ยังเตรียมไม่เสร็จ</p></div>
 <div class="panel"><h3 style="margin-top:0">🏆 คะแนน & ผู้เล่น</h3><div class="ctl"><button data-a="go" data-v="teams">👥 แก้รายชื่อทีม/ผู้เล่น</button><button data-a="resetAll">↺ ล้างคะแนนทั้งโหมดทีมและเดี่ยว</button></div></div>
@@ -445,6 +447,39 @@ const BA={
  impGo:async()=>{const f=$('#impF').files[0];if(f){impData(await f.text());return}const t=$('#impT').value.trim();if(!t){flash('เลือกไฟล์ หรือวางข้อมูลก่อน');return}impData(t)},
  wipe:b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='⚠️ กดอีกครั้งเพื่อยืนยันลบทั้งหมด';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='🧹 ล้างข้อมูลทั้งหมด'}},4000);return}S=JSON.parse(DEF0);G.admin=false;G.turn=0;try{sessionStorage.clear()}catch(e){}save();route('');flash('🧹 ล้างข้อมูลแล้ว')}};
 
+/* ---------- ดนตรีประกอบ (สร้างสดด้วย Web Audio ไม่มีลิขสิทธิ์) ---------- */
+const getAC=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();return AC}catch(e){return null}};
+const MU={on:false,master:null,timer:0,next:0,step:0,style:'',key:0,pat:0,noise:null};
+const STY={
+ lobby:{name:'เกมโชว์',bpm:116,prog:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]],kick:[0,8],snare:[4,12],hat:8,bass:[0,3,6,8,11,14],arp:[0,1,2,3,2,1],wave:'square',lead:.05},
+ quiz:{name:'ลุ้นคำตอบ',bpm:124,prog:[[0,3,7],[8,12,15],[3,7,10],[10,14,17]],kick:[0,6,8,14],snare:[4,12],hat:16,bass:[0,2,8,10],arp:[0,2,1,2,0,2,1,3],wave:'square',lead:.045},
+ tense:{name:'ระทึก',bpm:132,prog:[[0,3,7],[1,5,8],[0,3,7],[11,14,18]],kick:[0,4,8,12],snare:[12],hat:16,bass:[0,4,8,12],arp:[0,1,0,2,0,1,0,3],wave:'sawtooth',lead:.03},
+ funky:{name:'ฟังกี้',bpm:108,prog:[[0,4,7,10],[5,9,12,15],[0,4,7,10],[7,11,14,17]],kick:[0,3,10],snare:[4,12],hat:16,bass:[0,3,6,7,10,14],arp:[3,1,2,0],wave:'square',lead:.04},
+ chill:{name:'ชิลๆ',bpm:96,prog:[[0,4,7,11],[9,12,16,19],[2,5,9,12],[7,11,14,17]],kick:[0,10],snare:[8],hat:8,bass:[0,6,10],arp:[0,2,1,3,2,1],wave:'triangle',lead:.06},
+ spin:{name:'ตื่นเต้น',bpm:140,prog:[[0,4,7],[2,5,9],[4,7,11],[5,9,12]],kick:[0,4,8,12],snare:[4,12],hat:16,bass:[0,2,4,6,8,10,12,14],arp:[0,1,2,1],wave:'square',lead:.04}};
+const VIEW_STY={'':'lobby',slogan:'quiz',rebus:'quiz',pic:'tense',chara:'funky',wheel:'spin',bingo:'chill',teams:'chill',admin:'chill'};
+const hz=n=>220*Math.pow(2,n/12);
+function muNoise(C){if(MU.noise)return MU.noise;const b=C.createBuffer(1,C.sampleRate,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return MU.noise=b}
+function env(C,t,a,peak,dec){const g=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec);g.connect(MU.master);return g}
+function mTone(C,f,t,d,type,peak,cut){const o=C.createOscillator(),fl=C.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut;o.connect(fl);fl.connect(env(C,t,.005,peak,d));o.start(t);o.stop(t+d+.05)}
+function mKick(C,t){const o=C.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);o.connect(env(C,t,.002,.9,.22));o.start(t);o.stop(t+.3)}
+function mNoise(C,t,type,f,peak,d){const s=C.createBufferSource(),fl=C.createBiquadFilter();s.buffer=muNoise(C);fl.type=type;fl.frequency.value=f;s.connect(fl);fl.connect(env(C,t,.001,peak,d));s.start(t,Math.random()*.5);s.stop(t+d+.05)}
+function muStep(C,t){const S2=STY[MU.style],s16=MU.step%16,bar=Math.floor(MU.step/16),ch=S2.prog[bar%S2.prog.length],k=MU.key,sp=60/S2.bpm/4,hot=TM.act&&TM.left!=='∞'&&TM.left<=10;
+ if(S2.kick.includes(s16)||(hot&&s16%4===0))mKick(C,t);
+ if(S2.snare.includes(s16))mNoise(C,t,'bandpass',1800,.35,.14);
+ if(S2.hat===16||hot||s16%2===0)mNoise(C,t,'highpass',7500,s16%4===2?.12:.06,.035);
+ if(S2.bass.includes(s16))mTone(C,hz(ch[0]+k-24),t,sp*1.6,'sawtooth',.22,500);
+ const ap=MU.pat%3;if(s16%(ap===2?1:2)===0){const ai=S2.arp[(s16/(ap===2?1:2)|0)%S2.arp.length],n=ch[ai%ch.length]+(ap===1?12:0)+(ai>=ch.length?12:0);mTone(C,hz(n+k),t,sp*1.2,S2.wave,S2.lead*(hot?1.4:1),2600)}
+ if(s16===0)ch.forEach(n=>{const o=C.createOscillator(),fl=C.createBiquadFilter();o.type='sawtooth';o.frequency.value=hz(n+k-12);o.detune.value=Math.random()*14-7;fl.type='lowpass';fl.frequency.value=900;o.connect(fl);const g=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.035,t+.25);g.gain.linearRampToValueAtTime(.0001,t+sp*16);fl.connect(g);g.connect(MU.master);o.start(t);o.stop(t+sp*16+.05)});
+ if(s16===15&&bar%8===7){MU.pat++;if(bar%16===15){MU.key=[0,2,-3,5,-2,3][Math.random()*6|0]}}}
+function muTick(){const C=getAC();if(!C||!MU.on||!MU.style)return;while(MU.next<C.currentTime+.15){muStep(C,MU.next);MU.next+=60/STY[MU.style].bpm/4;MU.step++}}
+function muApply(){const C=getAC();if(!C)return;if(!MU.master){const comp=C.createDynamicsCompressor();MU.master=C.createGain();MU.master.connect(comp);comp.connect(C.destination)}
+ const want=S.music&&G.view!=='song'?(VIEW_STY[G.view]||'lobby'):'';MU.master.gain.setTargetAtTime(want?(S.mvol??.5)*.6:0,C.currentTime,.3);
+ if(want&&want!==MU.style){MU.style=want;MU.step=0;MU.pat=0;MU.key=0;MU.next=C.currentTime+.1}else if(!want)MU.style='';
+ MU.on=!!want;if(MU.on&&!MU.timer){C.resume();MU.timer=setInterval(muTick,25)}if(!MU.on&&MU.timer){clearInterval(MU.timer);MU.timer=0}
+ const b=$('#muBtn');if(b)b.textContent=S.music?'🎵 ดนตรี: เปิด':'🔇 ดนตรี: ปิด'}
+document.addEventListener('pointerdown',()=>{if(S.music&&!MU.on)muApply()},{capture:true});
+
 /* ---------- เราเตอร์ ---------- */
 function render(){const v=G.view,app=$('#app');let h='';
  if(v==='teams')h=vTeams();
@@ -457,7 +492,7 @@ function render(){const v=G.view,app=$('#app');let h='';
  else if(v==='admin')h=vAdmin();
  else h=vHome();
  document.body.classList.toggle('locked',!adm());$('#htitle').textContent=S.title;$('#hsub').textContent=S.sub;$('#admBtn').textContent=S.pin?(G.admin?'🔓 Admin':'🔐 Admin'):'⚙️ Admin';
- app.innerHTML=h;tDraw();if(v==='wheel')drawWheel();renderScores()}
+ app.innerHTML=h;tDraw();muApply();if(v==='wheel')drawWheel();renderScores()}
 function route(v=''){if(v!==G.view){tStop();pKill();bgStop();G.edit=null;G.q=G.p=G.s=G.c=null}G.view=v;render();window.scrollTo(0,0)}
 const go=v=>route(v);
 
@@ -517,6 +552,8 @@ const A={
  sWrong:()=>{pStop();tStop();const p=T().n;nextTurn();flash(`⏭ ${p} → ${T().n}`);const s=G.s.song,sg=segsOf(s),a=(sg[G.s.segi||0]||sg[0]||[s.start])[0];G.s.phase='idle';setStat(`🙈 ${esc(T().n)} หันหลังให้จอ แล้วเตรียมร้อง…`);setTimeout(()=>{if(G.s&&G.s.song===s)run(Math.max(s.start,a-8),endOf(s))},2500)},
  sBuzz:()=>{buzz();bigX();const g=G.s;if(g&&!g.paused&&g.phase==='play'){A.sPause()}setStat('❌ ร้องผิด! · กด ⏸/▶ เล่นต่อ · ⏮ ให้ร้องใหม่ · หรือ ⏭ ส่งต่อ'+UL()+'ถัดไป','err')},
  fs:()=>toggleFS(),
+ muT:()=>{S.music=!S.music;save();muApply();flash(S.music?'🎵 เปิดดนตรีประกอบ':'🔇 ปิดดนตรีประกอบ')},
+ loff:b=>{const s=G.s.song;s.loff=Math.round(((+s.loff||0)+(+b.dataset.d))*10)/10;save();const v=$('#loffV');if(v)v.textContent=(s.loff>0?'+':'')+s.loff.toFixed(1)+' วิ';G.s.li=-2;flash((s.loff>=0?'เนื้อขึ้นเร็วขึ้น ':'เนื้อขึ้นช้าลง ')+Math.abs(s.loff).toFixed(1)+' วิ')},
  sForce:()=>{const g=G.s;if(!g||g.phase!=='wait')return;g.phase='play';try{P.y1.playVideo();P.y1.setVolume(100);P.y2&&P.y2.setVolume(100)}catch(e){}pMode(g.first);g.t0=performance.now()},
  cStart,cEnd,
  cOk:()=>{G.c.got++;G.c.i++;beep(988,.12);render()},
@@ -534,8 +571,8 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='bgSpeak'){S.bingo.speak=t.checked;save()}
  if(t.id==='bgAuto'){S.bingo.auto=+t.value;save();if(BG.t){bgStop();bgAutoT()}}
  if(t.classList.contains('pans')){const p=S.pics.find(p=>p.id===t.dataset.id);if(p){p.ans=t.value.trim();save()}}});
-document.addEventListener('input',e=>{if(e.target.id==='wtxt'){S.wheel=e.target.value;save();drawWheel()}});
-document.addEventListener('keydown',e=>{if(e.target.id==='pinIn'&&e.key==='Enter'){A.admLogin();return}if(e.target.matches('input,textarea,select'))return;if(G.s&&G.s.sy&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();syncTap();return}if(e.key==='f'||e.key==='F'){toggleFS();return}if(G.view==='song'&&G.s&&(e.key==='x'||e.key==='X')){A.sBuzz();return}if(G.view==='bingo'&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();bgDraw();return}if(e.code==='Space'&&TM.act){e.preventDefault();tPause()}});
+document.addEventListener('input',e=>{if(e.target.id==='mvol'){S.mvol=+e.target.value;save();muApply()}if(e.target.id==='wtxt'){S.wheel=e.target.value;save();drawWheel()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='pinIn'&&e.key==='Enter'){A.admLogin();return}if(e.target.matches('input,textarea,select'))return;if(G.s&&G.s.sy&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();syncTap();return}if(e.key==='f'||e.key==='F'){toggleFS();return}if(G.view==='song'&&G.s&&(e.key==='x'||e.key==='X')){A.sBuzz();return}if(G.view==='song'&&G.s&&(e.key==='['||e.key===']')){A.loff({dataset:{d:e.key==='['?'0.5':'-0.5'}});return}if(G.view==='bingo'&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();bgDraw();return}if(e.code==='Space'&&TM.act){e.preventDefault();tPause()}});
 
 /* ---------- เริ่มต้น ---------- */
 (async()=>{await DB.open();const d=await DB.get('state');if(d&&typeof d==='object'){S={...S,...d,set:{...S.set,...(d.set||{})},bingo:{...S.bingo,...(d.bingo||{})}};if(d.slogV!==3){S.slog=SLOG_TXT;S.slogV=3;S.slogSel=null}}try{G.admin=sessionStorage.getItem('ftgpAdm')===S.pin&&!!S.pin}catch(e){}
