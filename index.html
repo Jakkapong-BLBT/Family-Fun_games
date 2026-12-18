@@ -264,7 +264,7 @@ ${p.done?`<div class="stage" style="margin-top:14px;min-height:0"><div class="an
 
 /* ---------- ร้องเพลงคาราโอเกะ: เนื้อขึ้นตามเพลง + ตัดเสียงนักร้องตรงฮุก ---------- */
 const ytId=u=>{const m=String(u||'').match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:''};
-const toSec=v=>{v=String(v||'').trim();if(!v)return 0;if(v.includes(':')){const [m,s]=v.split(':');return (+m||0)*60+(+s||0)}return +v||0};
+const toSec=v=>{v=String(v||'').trim().replace(/[^\d:.]/g,'');if(!v)return 0;if(v.includes(':')){const [m,s]=v.split(':');return (+m||0)*60+(+s||0)}if(/^\d+\.\d\d?$/.test(v)){const [m,s2]=v.split('.');return (+m)*60+(+(s2.length===1?s2+'0':s2))}return +v||0};
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const YT_OK=!location.href.startsWith('about:');
 const sYt=s=>ytId(s.yt||s.link);
@@ -286,7 +286,7 @@ function songForm(){const e=S.songs.find(s=>s.id===G.edit)||{},v=x=>esc(x??'');r
 <div class="row"><label>ลิงก์ YouTube ต้นฉบับ (มีเสียงร้อง)<input id="s_y" value="${v(e.yt||e.link)}" placeholder="https://www.youtube.com/watch?v=..."></label><label>ลิงก์ YouTube เวอร์ชันคาราโอเกะ (ไม่บังคับ)<input id="s_yk" value="${v(e.ytk)}"></label><label style="flex:0 1 170px">คาราโอเกะเร็ว/ช้ากว่า (วินาที)<input id="s_ko" value="${v(e.koff||0)}" inputmode="decimal"></label></div>
 <p class="note" style="margin:4px 0 0">⚠️ <b>YouTube ตัดเฉพาะเสียงนักร้องเองไม่ได้</b> ต้องใส่ลิงก์ <b>เวอร์ชันคาราโอเกะ (ดนตรีล้วน)</b> ด้วย ถึงฮุกแอปจะสลับไปเปิดเสียงคลิปคาราโอเกะ ถ้าไม่ใส่ ถึงฮุกจะเงียบทั้งหมด · ไฟล์ MP3 ตัดเสียงนักร้องให้เองได้ · <a href="#" data-a="ytFind">🔍 หาเวอร์ชันคาราโอเกะใน YouTube</a></p>
 <h4 style="margin:14px 0 4px">ช่วงเวลา (นาที:วินาที)</h4>
-<div class="row"><label>เริ่มเล่นที่<input id="s_s" value="${e.id?fmt(e.start):''}" placeholder="0:00"></label><label>หยุดเพลงที่ (ว่าง = เล่นจนจบเพลง)<input id="s_e" value="${e.id&&endOf(e)?fmt(endOf(e)):''}" placeholder="3:30"></label></div>
+<div class="row"><label>เริ่มเล่นที่<input id="s_s" value="${e.id?fmt(e.start):''}" placeholder="0:00 (พิมพ์ 0.30 ก็ได้ = 0:30)"></label><label>หยุดเพลงที่ (ว่าง = เล่นจนจบเพลง)<input id="s_e" value="${e.id&&endOf(e)?fmt(endOf(e)):''}" placeholder="3:30"></label></div>
 <label style="margin-top:10px">ช่วงตัดเสียงนักร้อง ให้ผู้แข่งขันร้องเอง (บรรทัดละ 1 ช่วง ใส่ได้หลายฮุก)<textarea id="s_h" rows="3" placeholder="1:05-1:35&#10;2:40-3:10">${e.id?esc(fmtSegs(segsOf(e))):''}</textarea></label>
 <h4 style="margin:14px 0 4px">เนื้อร้อง (บรรทัดละ 1 ท่อน)</h4>
 <div class="row"><label>เนื้อร้องช่วงแรก<textarea id="s_l1" rows="6">${v(e.pre)}</textarea></label><label>เนื้อร้องช่วงต่อไป (ไม่บังคับ แยกช่องไว้ให้แก้ง่าย)<textarea id="s_l2" rows="6">${v(e.hook)}</textarea></label></div>
@@ -339,7 +339,7 @@ function run(from,end,mode){const g=G.s,sg=segsOf(g.song);if(P.k!=='file'&&P.k!=
  g.mode=mode||'game';g.paused=false;g.li=-2;g.k=-2;g.lb=0;g.from=from;g.end=end;g.t0=performance.now();
  const first=g.mode==='game'&&inSegAt(sg,from)>=0?'kara':'vocal';pMode(first);pPlay(from);$('#spBtn')&&($('#spBtn').textContent='⏸ พัก');
  g.first=first;g.forceShown=0;g.phase=P.k==='yt'?'wait':'play';g.sk=performance.now();if(g.phase==='wait')setStat('⏳ กำลังเปิดเพลงจาก YouTube…');
- P.iv=setInterval(()=>{if(g.paused||!G.s)return;const t=pTime();
+ P.iv=setInterval(()=>{if(!G.s)return;if(g.paused&&g.phase!=='wait')return;const t=pTime();
   if(g.phase==='wait'){let st=-1,st2=1,t2=0;try{st=P.y1.getPlayerState()}catch(e){}if(P.y2){try{st2=P.y2.getPlayerState();t2=P.y2.getCurrentTime()}catch(e){}}
    const k2=from+(+P.s.koff||0),ok1=st===1&&Math.abs(t-from)<2.5,ok2=!P.y2||k2<.5||(st2===1&&Math.abs(t2-k2)<2.5);
    if(ok1&&ok2){g.phase='play';try{P.y1.setVolume(100);P.y2&&P.y2.setVolume(100)}catch(e){}pMode(first);g.t0=performance.now();return}
@@ -497,7 +497,7 @@ const A={
  pReveal:()=>{tStop();G.p.done=true;render()},
  pNext:()=>{const p=G.p;p.i++;p.open=new Set();p.done=false;if(p.i>=p.list.length){p.end=true;render();return}nextTurn();render();turnTimer(S.set.psec)},
   sAdd:()=>{const t=$('#s_t').value.trim(),y=$('#s_y').value.trim(),f=$('#s_f').files[0],f2=$('#s_f2').files[0],old=S.songs.find(s=>s.id===G.edit);if(!t){flash('ใส่ชื่อเพลง');return}if(!f&&!old?.audio&&!ytId(y)){flash('ใส่ไฟล์เพลง หรือลิงก์ YouTube');return}
-  const st=toSec($('#s_s').value),en=toSec($('#s_e').value),sg=parseSegs($('#s_h').value);if(!sg.length){flash('ใส่ช่วงตัดเสียงร้องอย่างน้อย 1 ช่วง เช่น 1:05-1:35');return}if(sg.some(([a,b])=>a<=st||(b&&b<=a)||(en&&a>=en))){flash('ช่วงตัดเสียงต้องอยู่หลังเวลาเริ่ม และก่อนเวลาหยุดเพลง');return}
+  const st=toSec($('#s_s').value),en=toSec($('#s_e').value),sg=parseSegs($('#s_h').value);if(!sg.length){flash('ใส่ช่วงตัดเสียงร้องอย่างน้อย 1 ช่วง เช่น 1:05-1:35');return}if(sg.some(([a,b])=>a<=st||(b&&b<=a)||(en&&a>=en))){flash('ช่วงตัดเสียงต้องอยู่หลังเวลาเริ่ม และก่อนเวลาหยุดเพลง');return}if(sg.some(([a,b])=>b&&b-a<3)){flash('ช่วงตัดเสียงสั้นเกินไป (น้อยกว่า 3 วิ) ตรวจเวลาอีกครั้ง');return}
   const d={id:old?.id||uid(),title:t,artist:$('#s_ar').value.trim(),yt:y,ytk:$('#s_yk').value.trim(),koff:+$('#s_ko').value||0,audio:f||old?.audio||null,inst:f2||old?.inst||null,start:st,end:en,segs:sg,stop:sg[0][0],hookEnd:en,pre:$('#s_l1').value,hook:$('#s_l2').value};
   if(old)S.songs[S.songs.indexOf(old)]=d;else S.songs.push(d);G.edit=null;save();flash('🎵 บันทึกเพลงแล้ว');render()},
  ytFind:()=>{const q=(($('#s_t')?.value||'')+' '+($('#s_ar')?.value||'')+' คาราโอเกะ karaoke').trim();const a=document.createElement('a');a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(q);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()},
@@ -510,10 +510,10 @@ const A={
  sLead:()=>{const s=G.s.song,sg=segsOf(s),a=(sg[G.s.segi||0]||sg[0]||[s.start])[0];run(Math.max(s.start,a-8),endOf(s))},
  sRev:()=>{const s=G.s.song,sg=segsOf(s),x=sg[G.s.segi||0]||sg[0];if(!x)return;run(x[0],x[1]||endOf(s),'reveal')},
  sSync:()=>syncStart(),sTap:()=>syncTap(),sSyncX:()=>{pStop();syncExit()},
- sPause:()=>{const g=G.s;if(!g||!['play','wait'].includes(g.phase))return;g.paused=!g.paused;TM.paused=g.paused;pPause(g.paused);const x=$('#spBtn');if(x)x.textContent=g.paused?'▶ เล่นต่อ':'⏸ พัก';tDraw()},
+ sPause:()=>{const g=G.s;if(!g||g.phase!=='play')return;g.paused=!g.paused;TM.paused=g.paused;pPause(g.paused);const x=$('#spBtn');if(x)x.textContent=g.paused?'▶ เล่นต่อ':'⏸ พัก';tDraw()},
  sRight:()=>{tStop();addScore(G.turn,2);fanfare();flash(`🎉 ${T().n} ร้องถูก! +2`);setStat(`🏆 ${esc(T().n)} ได้ 2 คะแนน`,'done')},
  sWrong:()=>{pStop();tStop();const p=T().n;nextTurn();flash(`⏭ ${p} → ${T().n}`);const s=G.s.song,sg=segsOf(s),a=(sg[G.s.segi||0]||sg[0]||[s.start])[0];G.s.phase='idle';setStat(`🙈 ${esc(T().n)} หันหลังให้จอ แล้วเตรียมร้อง…`);setTimeout(()=>{if(G.s&&G.s.song===s)run(Math.max(s.start,a-8),endOf(s))},2500)},
- sBuzz:()=>{buzz();bigX();const g=G.s;if(g&&!g.paused&&['play','wait'].includes(g.phase)){A.sPause()}setStat('❌ ร้องผิด! · กด ⏸/▶ เล่นต่อ · ⏮ ให้ร้องใหม่ · หรือ ⏭ ส่งต่อ'+UL()+'ถัดไป','err')},
+ sBuzz:()=>{buzz();bigX();const g=G.s;if(g&&!g.paused&&g.phase==='play'){A.sPause()}setStat('❌ ร้องผิด! · กด ⏸/▶ เล่นต่อ · ⏮ ให้ร้องใหม่ · หรือ ⏭ ส่งต่อ'+UL()+'ถัดไป','err')},
  fs:()=>toggleFS(),
  sForce:()=>{const g=G.s;if(!g||g.phase!=='wait')return;g.phase='play';try{P.y1.playVideo();P.y1.setVolume(100);P.y2&&P.y2.setVolume(100)}catch(e){}pMode(g.first);g.t0=performance.now()},
  cStart,cEnd,
@@ -536,7 +536,8 @@ document.addEventListener('input',e=>{if(e.target.id==='wtxt'){S.wheel=e.target.
 document.addEventListener('keydown',e=>{if(e.target.id==='pinIn'&&e.key==='Enter'){A.admLogin();return}if(e.target.matches('input,textarea,select'))return;if(G.s&&G.s.sy&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();syncTap();return}if(e.key==='f'||e.key==='F'){toggleFS();return}if(G.view==='song'&&G.s&&(e.key==='x'||e.key==='X')){A.sBuzz();return}if(G.view==='bingo'&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();bgDraw();return}if(e.code==='Space'&&TM.act){e.preventDefault();tPause()}});
 
 /* ---------- เริ่มต้น ---------- */
-(async()=>{await DB.open();const d=await DB.get('state');if(d&&typeof d==='object'){S={...S,...d,set:{...S.set,...(d.set||{})},bingo:{...S.bingo,...(d.bingo||{})}};if(d.slogV!==3){S.slog=SLOG_TXT;S.slogV=3;S.slogSel=null}}try{G.admin=sessionStorage.getItem('ftgpAdm')===S.pin&&!!S.pin}catch(e){}route();document.fonts?.ready.then(()=>{if(G.view==='wheel')drawWheel()})})();
+(async()=>{await DB.open();const d=await DB.get('state');if(d&&typeof d==='object'){S={...S,...d,set:{...S.set,...(d.set||{})},bingo:{...S.bingo,...(d.bingo||{})}};if(d.slogV!==3){S.slog=SLOG_TXT;S.slogV=3;S.slogSel=null}}try{G.admin=sessionStorage.getItem('ftgpAdm')===S.pin&&!!S.pin}catch(e){}
+ (S.songs||[]).forEach(sg=>{const vals=[sg.start,sg.stop,...(sg.segs||[]).flat(),sg.end,sg.hookEnd].filter(x=>typeof x==='number'&&x>0);if(vals.length&&vals.every(x=>x<10)&&vals.some(x=>!Number.isInteger(x))){const f=x=>typeof x==='number'&&x>0?Math.floor(x)*60+Math.round((x%1)*100):x;sg.start=f(sg.start);sg.stop=f(sg.stop);sg.end=f(sg.end);sg.hookEnd=f(sg.hookEnd);if(sg.segs)sg.segs=sg.segs.map(([a,b])=>[f(a),f(b)]);save()}});route();document.fonts?.ready.then(()=>{if(G.view==='wheel')drawWheel()})})();
 }
 </script>
 </body>
