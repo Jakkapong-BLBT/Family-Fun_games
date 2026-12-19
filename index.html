@@ -103,6 +103,8 @@ label{display:block;font-weight:600;font-size:15px}label>input,label>select,labe
 #fsx{display:none;position:fixed;right:12px;bottom:12px;z-index:25;opacity:.7}body.fs #fsx{display:block}body.fs header{display:none}body.fs main{max-width:none}body.fs .kara{min-height:56vh}body.fs .kl{font-size:clamp(40px,6.6vw,110px)}body.fs .kl.nx{font-size:clamp(28px,4.4vw,70px)}
 .tunest .eq{display:flex;gap:6px;justify-content:center;align-items:flex-end;height:90px}.tunest .eq i{width:14px;height:18px;border-radius:7px;background:var(--yl);opacity:.4}.tunest .eq.on i{opacity:1;animation:eqb .55s ease-in-out infinite alternate}@keyframes eqb{to{height:90px}}
 .ytcover{position:absolute;inset:0;background:#0b0820;color:#fff;display:grid;place-items:center;text-align:center;padding:10px;border-radius:6px;font:500 15px Mitr,sans-serif}
+.potgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:12px}.pot{background:var(--bg);border:2px dashed var(--line);border-radius:16px;padding:10px}.pot h4{margin:0 0 8px}.pp{display:flex;gap:6px;align-items:center;margin-bottom:6px}.pp select{width:auto;padding:6px;font-size:14px}.pp button{min-height:36px;padding:0 10px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:16px}.dg{background:var(--card);border-top:8px solid var(--c);border-radius:18px;padding:14px;min-height:140px}.dg h3{margin:0 0 10px;font-size:24px}.dm{display:inline-block;background:var(--c);color:#fff;font:500 20px Mitr,sans-serif;border-radius:99px;padding:6px 14px;margin:4px}.dm.new{animation:pop .45s}@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
 .modesw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font:500 17px Mitr,sans-serif}.modesw button.on{background:var(--vi);border-color:var(--vi);color:#fff}
 body.locked .adm{display:none!important}
 .mtag{font:500 14px Mitr,sans-serif;background:var(--yl);color:#2b1a5a;border-radius:99px;padding:4px 12px}
@@ -154,7 +156,7 @@ const DB={db:null,
  open(){return new Promise(r=>{try{const q=indexedDB.open('ftgp',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{this.db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})},
  get(k){return new Promise(r=>{try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}})},
  set(k,v){try{this.db.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}};
-let S={tunes:[{id:'tu1',title:'อยู่ต่อเลยได้ไหม',artist:'สิงโต นำโชค',yt:'https://www.youtube.com/watch?v=MB9zV3vCJ0E',start:2,hint:'',audio:null}],tuneSel:null,music:true,mvol:.5,title:'Family Trip Game Party 🎉',sub:'เกมรวมฮา ทริปประจำปี · สะสมคะแนน',mode:'team',teams:[{n:'ทีมแดง',s:0},{n:'ทีมน้ำเงิน',s:0},{n:'ทีมเขียว',s:0},{n:'ทีมเหลือง',s:0}],solo:[1,2,3,4,5,6].map(i=>({n:'ผู้เล่น '+i,s:0})),pin:'',hide:[],bingo:{min:1,max:75,drawn:[],auto:5,speak:true},slog:SLOG_TXT,slogV:3,slogSel:null,pics:SAMPLE_PICS,rebus:REBUS.map(([q,a])=>({id:uid(),q,a})),songs:[],wheel:WHEEL['บทลงโทษ'],set:{n:10,sec:30,psec:30,csec:60,ord:'rand',cats:['สัตว์','อาชีพ','อาหาร']}};
+let S={draw:{groups:2,pots:2,gnames:['ทีม A','ทีม B'],people:[]},tunes:[{id:'tu1',title:'อยู่ต่อเลยได้ไหม',artist:'สิงโต นำโชค',yt:'https://www.youtube.com/watch?v=MB9zV3vCJ0E',start:2,hint:'',audio:null}],tuneSel:null,music:true,mvol:.5,title:'Family Trip Game Party 🎉',sub:'เกมรวมฮา ทริปประจำปี · สะสมคะแนน',mode:'team',teams:[{n:'ทีมแดง',s:0},{n:'ทีมน้ำเงิน',s:0},{n:'ทีมเขียว',s:0},{n:'ทีมเหลือง',s:0}],solo:[1,2,3,4,5,6].map(i=>({n:'ผู้เล่น '+i,s:0})),pin:'',hide:[],bingo:{min:1,max:75,drawn:[],auto:5,speak:true},slog:SLOG_TXT,slogV:3,slogSel:null,pics:SAMPLE_PICS,rebus:REBUS.map(([q,a])=>({id:uid(),q,a})),songs:[],wheel:WHEEL['บทลงโทษ'],set:{n:10,sec:30,psec:30,csec:60,ord:'rand',cats:['สัตว์','อาชีพ','อาหาร']}};
 const DEF0=JSON.stringify(S);
 let svT;const save=()=>{clearTimeout(svT);svT=setTimeout(()=>DB.set('state',S),300)};
 
@@ -202,6 +204,7 @@ const CARDS=[
  ['rebus','🤔','ทายสำนวนจากภาพปริศนา','ดูอีโมจิหรือรูปปริศนา แล้วทายสำนวน/คำ เพิ่มปริศนาเองได้','#f5a700'],
  ['chara','🙊','ใบ้คำ ห้ามพูด!','ทีมละ 60 วินาที ตัวแทนทำท่าใบ้ เพื่อนในทีมทายให้ได้มากที่สุด','#14b86a','เกมแนะนำ'],
  ['wheel','🎡','วงล้อสุ่มลงโทษ/รางวัล','หมุนวงล้อเลือกบทลงโทษ รางวัล หรือสุ่มคนขึ้นเล่น แก้รายการเองได้','#ff7a1a','เกมแนะนำ'],
+ ['draw','🎲','แบ่งทีม · สุ่มจับโถ','ใส่รายชื่อ เลือกจำนวนกลุ่ม จัดคนลงโถ แล้วกดสุ่มว่าใครได้อยู่ทีมเดียวกัน ล็อกบางคนให้อยู่ทีมที่ต้องการได้','#6c47ff','ใหม่'],
  ['tune','🎹','ทายเพลงจากดนตรี','เปิดแค่ดนตรี ไม่มีเสียงร้อง ฟังไม่กี่วินาทีแล้วทายว่าเพลงอะไร ยิ่งฟังน้อยยิ่งได้คะแนนมาก','#00a8b5','ใหม่'],
  ['bingo','🎱','บิงโก สุ่มเลข','ตั้งช่วงเลขเองได้ เช่น 1-100 สุ่มทีละเลขหรือสุ่มอัตโนมัติไปเรื่อยๆ มีกระดานโชว์เลขที่ออกแล้ว','#e84393','ใหม่']];
 function vHome(){return `${!S.pin?`<div class="panel adm" style="border:2px dashed var(--pk)">🔐 ยังไม่ได้ตั้งรหัส Admin — ตอนนี้ทุกคนแก้ไขได้ทุกอย่าง · <a href="#" data-a="go" data-v="admin">ตั้งรหัส Admin</a></div>`:''}<div class="grid">${CARDS.filter(c=>!S.hide.includes(c[0])).map(([v,ic,t,d,c,tag])=>`<button class="gcard" data-a="go" data-v="${v}" style="background:${c}">${tag?`<span class="tag">${tag}</span>`:''}<span class="ic">${ic}</span><h3>${t}</h3><p>${d}</p></button>`).join('')}</div>
@@ -209,10 +212,10 @@ function vHome(){return `${!S.pin?`<div class="panel adm" style="border:2px dash
 
 /* ---------- จัดทีม ---------- */
 function vTeams(){const L=PL(),solo=S.mode==='solo';return `<div class="bar"><h2>👥 ผู้เล่น / ทีม & คะแนน</h2><button data-a="home">← กลับหน้าเกม</button></div>
-${modeHTML()}
+${modeHTML()}<div class="ctl adm" style="margin-top:0"><button data-a="go" data-v="draw">🎲 สุ่มแบ่งทีมแบบจับโถ</button></div>
 <div class="panel adm"><label>${solo?'รายชื่อผู้เล่น (บรรทัดละ 1 คน)':'รายชื่อทีม (บรรทัดละ 1 ทีม)'}<textarea id="names" rows="8">${esc(L.map(t=>t.n).join('\n'))}</textarea></label><div class="ctl"><button class="primary" data-a="namesSave">💾 บันทึกรายชื่อ</button><button data-a="resetScore">↺ ล้างคะแนน${UL()}ทั้งหมด</button></div><p class="note">ชื่อเดิมคะแนนเดิมยังอยู่ · โหมดทีมและโหมดเดี่ยวเก็บรายชื่อและคะแนนแยกกัน สลับไปมาได้</p></div>
 ${rankHTML()}`}
-function rankHTML(){const r=PL().map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s);return `<div class="stage"><div class="end">🏆 อันดับคะแนนรวม</div><div class="rank">${r.map((t,k)=>`<div><span>${['🥇','🥈','🥉'][k]||'#'+(k+1)} ${esc(t.n)}</span><b>${t.s}</b></div>`).join('')}</div></div>`}
+function rankHTML(){const r=PL().map((t,i)=>({...t,i})).sort((a,b)=>b.s-a.s);return `<div class="stage"><div class="end">🏆 อันดับคะแนนรวม</div><div class="rank">${r.map((t,k)=>`<div><span>${['🥇','🥈','🥉'][k]||'#'+(k+1)} ${esc(t.n)}${t.m&&t.m.length?`<br><small style="opacity:.8;font-size:14px">${t.m.map(esc).join(', ')}</small>`:''}</span><b>${t.s}</b></div>`).join('')}</div></div>`}
 
 /* ---------- เกมแบบถาม-ตอบ (คำขวัญ / ปริศนา) ---------- */
 const parseSlog=()=>S.slog.split('\n').map(l=>l.split('|')).filter(p=>p.length>1&&p[0].trim()).map(([a,q,r])=>({a:a.trim(),q:(q||'').trim(),r:(r||'').trim()}));
@@ -408,6 +411,30 @@ function tPlay(len,after){const g=G.t,it=g.list[g.i],st=+it.start||0;if(!TP.k){f
 function tAfterClip(){if(G.t.done)return;tSet(`⏹ ฟังแล้ว ${TSTEP[G.t.step]} วิ · ${T().n} ตอบเลย!`);turnTimer(S.set.tsec??15)}
 async function tGoTo(i){const g=G.t;g.i=i;g.step=0;g.done=false;g.hint=false;g.msg='';render();await tLoad();if(G.t===g){tSet(g.msg||'กด ▶ ฟัง เพื่อเริ่ม')}}
 
+/* ---------- แบ่งทีม (จับโถ) ---------- */
+const GL='ABCDEFGH';
+const DR=()=>S.draw||(S.draw={groups:2,pots:2,gnames:[],people:[]});
+const gName=i=>DR().gnames[i]||('ทีม '+GL[i]);
+function vDraw(){const d=DR(),r=G.dr;return `<div class="bar"><h2>🎲 แบ่งทีม · สุ่มจับโถ</h2><button data-a="home">← หน้าเกม</button></div>
+<div class="panel adm"><div class="row"><label>แบ่งเป็นกี่กลุ่ม<select id="dG">${[2,3,4,5,6,7,8].map(n=>`<option ${n===d.groups?'selected':''}>${n}</option>`).join('')}</select></label><label>มีกี่โถ<select id="dP">${[1,2,3,4,5,6].map(n=>`<option ${n===d.pots?'selected':''}>${n}</option>`).join('')}</select></label>
+${Array.from({length:d.groups},(_,i)=>`<label>ชื่อกลุ่ม ${GL[i]}<input class="dgn" data-i="${i}" value="${esc(gName(i))}"></label>`).join('')}</div>
+<label style="margin-top:12px">เพิ่มรายชื่อ (บรรทัดละ 1 คน · ใส่ “| เลขโถ” ท้ายชื่อได้ เช่น <code>พ่อ | 1</code>)<textarea id="dNames" rows="4" placeholder="พ่อ | 1&#10;แม่ | 1&#10;น้องบี | 2&#10;น้องซี | 2"></textarea></label>
+<div class="ctl"><button data-a="dAdd">➕ เพิ่มรายชื่อ</button><button data-a="dClear">🗑 ล้างรายชื่อทั้งหมด</button><span class="note">ทั้งหมด ${d.people.length} คน</span></div>
+<div class="potgrid">${Array.from({length:d.pots},(_,p)=>`<div class="pot"><h4>🏺 โถ ${p+1} <span class="note">(${d.people.filter(x=>x.pot===p+1).length} คน)</span></h4>${d.people.map((x,i)=>x.pot!==p+1?'':`<div class="pp"><span class="t">${esc(x.n)}</span><select class="dpot" data-i="${i}" aria-label="โถของ ${esc(x.n)}">${Array.from({length:d.pots},(_,k)=>`<option value="${k+1}" ${x.pot===k+1?'selected':''}>โถ ${k+1}</option>`).join('')}</select><select class="dlock" data-i="${i}" aria-label="ล็อกกลุ่มของ ${esc(x.n)}"><option value="">🎲 สุ่ม</option>${Array.from({length:d.groups},(_,g)=>`<option value="${g}" ${x.lock===g?'selected':''}>📌 ${esc(gName(g))}</option>`).join('')}</select><button data-a="dDel" data-i="${i}" aria-label="ลบ ${esc(x.n)}">✕</button></div>`).join('')}</div>`).join('')}</div>
+<p class="note">วิธีสุ่ม: จับทีละโถ คนในโถเดียวกันจะถูกกระจายไปคนละกลุ่มให้เท่าๆ กัน (เช่น ใส่ผู้ใหญ่โถ 1 เด็กโถ 2 ทุกกลุ่มจะได้ผู้ใหญ่และเด็กพอๆ กัน) · 📌 = ล็อกให้อยู่กลุ่มนั้นแน่นอน</p></div>
+<div class="ctl"><button class="primary" data-a="dRun" style="font-size:24px;min-height:64px">🎲 สุ่มแบ่งทีม!</button>${r&&r.done?`<button class="ok" data-a="dUse" style="font-size:20px">✔ ใช้กลุ่มนี้เป็นทีมในเกม</button>`:''}</div>
+<div class="stage" id="dSlot" style="min-height:0;padding:18px"><div class="q" id="dCur">${r?(r.done?'🎉 แบ่งทีมเสร็จแล้ว!':'…'):'กดสุ่มได้เลย'}</div></div>
+<div class="dgrid">${Array.from({length:d.groups},(_,g)=>`<div class="dg" style="--c:${col(g)}"><h3>${esc(gName(g))} <span id="dc${g}">${r?r.shown.filter(x=>x.g===g).length:0}</span> คน</h3><div id="dg${g}">${r?r.shown.filter(x=>x.g===g).map(x=>`<span class="dm">${esc(x.n)}</span>`).join(''):''}</div></div>`).join('')}</div>`}
+function dPlan(){const d=DR(),G2=d.groups,gs=Array.from({length:G2},()=>[]),cnt=Array(G2).fill(0),order=[];
+ for(let p=1;p<=d.pots;p++){const pool=d.people.filter(x=>x.pot===p),pc=Array(G2).fill(0);
+  pool.filter(x=>x.lock!=null&&x.lock!==''&&x.lock<G2).forEach(x=>{gs[x.lock].push(x.n);cnt[x.lock]++;pc[x.lock]++;order.push({n:x.n,g:x.lock,pot:p})});
+  shuffle(pool.filter(x=>x.lock==null||x.lock===''||x.lock>=G2)).forEach(x=>{const best=Math.min(...pc.map((v,i)=>v*1000+cnt[i]));const cand=pc.map((v,i)=>v*1000+cnt[i]===best?i:-1).filter(i=>i>=0);const g=cand[Math.random()*cand.length|0];gs[g].push(x.n);cnt[g]++;pc[g]++;order.push({n:x.n,g,pot:p})})}
+ return order}
+let drT=0;
+function dRun(){const d=DR();if(d.people.length<d.groups){flash(`ใส่รายชื่ออย่างน้อย ${d.groups} คน`);return}clearTimeout(drT);const plan=dPlan();G.dr={plan,shown:[],done:false};render();let k=0;
+ const step=()=>{if(G.view!=='draw'||!G.dr||G.dr.plan!==plan)return;if(k>=plan.length){G.dr.done=true;fanfare();setTimeout(fanfare,450);render();return}
+  const it=plan[k],names=d.people.map(x=>x.n),cur=$('#dCur');let f=0;const fl=setInterval(()=>{if(cur)cur.textContent='🏺 โถ '+it.pot+' · '+names[Math.random()*names.length|0];beep(500+Math.random()*500,.03,.06);if(++f>8){clearInterval(fl);if(cur)cur.innerHTML=`🏺 โถ ${it.pot} · <b style="color:var(--yl)">${esc(it.n)}</b> → ${esc(gName(it.g))}`;beep(1046,.15);G.dr.shown.push(it);const box=$('#dg'+it.g);if(box)box.insertAdjacentHTML('beforeend',`<span class="dm new">${esc(it.n)}</span>`);const c=$('#dc'+it.g);if(c)c.textContent=G.dr.shown.filter(x=>x.g===it.g).length;k++;drT=setTimeout(step,700)}},70)};step()}
+
 /* ---------- ใบ้คำ ---------- */
 function vChara(){const c=G.c;if(c&&c.phase==='play')return `<div class="bar"><h2>🙊 ใบ้คำ ห้ามพูด!</h2><span class="note" style="font-size:18px">ได้แล้ว <b style="color:var(--ok);font-size:24px">${c.got}</b> คำ</span><button data-a="cEnd">⏹ จบรอบ</button></div>${turnHTML()}<div class="stage"><div class="meta">ให้ตัวแทนดูคำ แล้วทำท่าใบ้ (ห้ามพูด!)</div><div class="ans" style="font-size:clamp(40px,8vw,90px)">${esc(c.words[c.i%c.words.length])}</div></div><div class="ctl"><button class="ok" data-a="cOk">✔ ทายถูก</button><button class="no" data-a="cSkip">⏭ ข้าม</button><button data-a="pause" id="pauseBtn">⏸ พัก</button></div>`;
  if(c&&c.phase==='done')return `<div class="bar"><h2>🙊 ใบ้คำ</h2><button data-a="home">← หน้าเกม</button></div><div class="stage"><div class="end">${esc(c.team)} ทำได้</div><div class="ans" style="font-size:80px">${c.got} คะแนน</div></div><div class="ctl"><button class="primary" data-a="cNext" style="flex:1">▶ ${UL()}ถัดไป: ${esc(PL()[(G.turn+1)%PL().length].n)}</button></div>`;
@@ -500,7 +527,7 @@ const STY={
  funky:{name:'ฟังกี้',bpm:108,prog:[[0,4,7,10],[5,9,12,15],[0,4,7,10],[7,11,14,17]],kick:[0,3,10],snare:[4,12],hat:16,bass:[0,3,6,7,10,14],arp:[3,1,2,0],wave:'square',lead:.04},
  chill:{name:'ชิลๆ',bpm:96,prog:[[0,4,7,11],[9,12,16,19],[2,5,9,12],[7,11,14,17]],kick:[0,10],snare:[8],hat:8,bass:[0,6,10],arp:[0,2,1,3,2,1],wave:'triangle',lead:.06},
  spin:{name:'ตื่นเต้น',bpm:140,prog:[[0,4,7],[2,5,9],[4,7,11],[5,9,12]],kick:[0,4,8,12],snare:[4,12],hat:16,bass:[0,2,4,6,8,10,12,14],arp:[0,1,2,1],wave:'square',lead:.04}};
-const VIEW_STY={'':'lobby',slogan:'quiz',rebus:'quiz',pic:'tense',chara:'funky',wheel:'spin',bingo:'chill',teams:'chill',admin:'chill'};
+const VIEW_STY={draw:'spin','':'lobby',slogan:'quiz',rebus:'quiz',pic:'tense',chara:'funky',wheel:'spin',bingo:'chill',teams:'chill',admin:'chill'};
 const hz=n=>220*Math.pow(2,n/12);
 function muNoise(C){if(MU.noise)return MU.noise;const b=C.createBuffer(1,C.sampleRate,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return MU.noise=b}
 function env(C,t,a,peak,dec){const g=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec);g.connect(MU.master);return g}
@@ -532,12 +559,13 @@ function render(){const v=G.view,app=$('#app');let h='';
  else if(v==='chara')h=vChara();
  else if(v==='wheel')h=vWheel();
  else if(v==='bingo')h=vBingo();
+ else if(v==='draw')h=vDraw();
  else if(v==='tune')h=G.t?(G.t.end?endHTML('🎹 ทายเพลงจากดนตรี'):vTunePlay()):vTuneSetup();
  else if(v==='admin')h=vAdmin();
  else h=vHome();
  document.body.classList.toggle('locked',!adm());$('#htitle').textContent=S.title;$('#hsub').textContent=S.sub;$('#admBtn').textContent=S.pin?(G.admin?'🔓 Admin':'🔐 Admin'):'⚙️ Admin';
  app.innerHTML=h;tDraw();muApply();{const c=$('#ytcov');if(c)c.hidden=!!(G.t&&G.t.done)}if(v==='wheel')drawWheel();renderScores()}
-function route(v=''){if(v!==G.view){tStop();pKill();bgStop();tKill();G.t=null;G.edit=null;G.q=G.p=G.s=G.c=null}G.view=v;render();window.scrollTo(0,0)}
+function route(v=''){if(v!==G.view){tStop();pKill();bgStop();tKill();G.t=null;clearTimeout(drT);G.dr=null;G.edit=null;G.q=G.p=G.s=G.c=null}G.view=v;render();window.scrollTo(0,0)}
 const go=v=>route(v);
 
 /* ---------- ปุ่มต่างๆ ---------- */
@@ -596,6 +624,11 @@ const A={
  sWrong:()=>{pStop();tStop();const p=T().n;nextTurn();flash(`⏭ ${p} → ${T().n}`);const s=G.s.song,sg=segsOf(s),a=(sg[G.s.segi||0]||sg[0]||[s.start])[0];G.s.phase='idle';setStat(`🙈 ${esc(T().n)} หันหลังให้จอ แล้วเตรียมร้อง…`);setTimeout(()=>{if(G.s&&G.s.song===s)run(Math.max(s.start,a-8),endOf(s))},2500)},
  sBuzz:()=>{buzz();bigX();const g=G.s;if(g&&!g.paused&&g.phase==='play'){A.sPause()}setStat('❌ ร้องผิด! · กด ⏸/▶ เล่นต่อ · ⏮ ให้ร้องใหม่ · หรือ ⏭ ส่งต่อ'+UL()+'ถัดไป','err')},
  fs:()=>toggleFS(),
+ dAdd:()=>{const d=DR(),ls=$('#dNames').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!ls.length){flash('ใส่รายชื่อก่อน');return}ls.forEach(l=>{const [n,p]=l.split('|').map(x=>x.trim());let pot=Math.round(+p)||1;if(pot>d.pots){d.pots=Math.min(6,pot)}d.people.push({n,pot,lock:''})});save();G.dr=null;render();flash(`➕ เพิ่ม ${ls.length} คน`)},
+ dDel:b=>{DR().people.splice(+b.dataset.i,1);save();G.dr=null;render()},
+ dClear:b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='⚠️ กดอีกครั้งเพื่อล้างทั้งหมด';return}DR().people=[];save();G.dr=null;render()},
+ dRun:()=>dRun(),
+ dUse:()=>{const d=DR(),r=G.dr;if(!r||!r.done)return;S.teams=Array.from({length:d.groups},(_,g)=>({n:gName(g),s:0,m:r.plan.filter(x=>x.g===g).map(x=>x.n)}));S.mode='team';G.turn=0;save();renderScores();fanfare();flash('✔ ตั้งเป็นทีมในเกมแล้ว');go('teams')},
  tAdd:()=>{const t=$('#t_t').value.trim(),y=$('#t_y').value.trim(),f=$('#t_f').files[0];if(!t){flash('ใส่ชื่อเพลง');return}if(!f&&!ytId(y)){flash('ใส่ไฟล์ดนตรี หรือลิงก์ YouTube');return}const id=uid();S.tunes.push({id,title:t,artist:$('#t_ar').value.trim(),yt:y,audio:f||null,start:toSec($('#t_s').value),hint:$('#t_h').value.trim()});if(S.tuneSel)S.tuneSel.push(id);save();flash('🎵 เพิ่มเพลงแล้ว');render()},
  tDel:b=>{S.tunes=S.tunes.filter(x=>x.id!==b.dataset.id);if(S.tuneSel)S.tuneSel=S.tuneSel.filter(x=>x!==b.dataset.id);save();render()},
  tsAll:()=>{S.tuneSel=null;save();render()},tsNone:()=>{S.tuneSel=[];save();render()},
@@ -623,6 +656,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('change',e=>{const t=e.target;
  if(t.classList.contains('slsel')){const all=parseSlog(),cur=new Set(S.slogSel??all.map(x=>x.a));t.checked?cur.add(t.dataset.n):cur.delete(t.dataset.n);S.slogSel=[...cur];save();const c=$('#selCnt');if(c)c.textContent=selSlog().length;const q=$('#qn');if(q){q.max=selSlog().length}const qb=$('[data-a="qstart"]');if(qb)qb.disabled=!selSlog().length}
  if(t.classList.contains('pat')){const x=S.pics.find(q=>q.id===t.dataset.id);if(x){x.at=t.value;save()}}
+ if(t.id==='dG'){DR().groups=+t.value;DR().people.forEach(x=>{if(x.lock!==''&&x.lock>=+t.value)x.lock=''});save();G.dr=null;render()}
+ if(t.id==='dP'){const d=DR();d.pots=+t.value;d.people.forEach(x=>{if(x.pot>d.pots)x.pot=d.pots});save();G.dr=null;render()}
+ if(t.classList.contains('dgn')){DR().gnames[+t.dataset.i]=t.value.trim();save();G.dr=null;render()}
+ if(t.classList.contains('dpot')){DR().people[+t.dataset.i].pot=+t.value;save();G.dr=null;render()}
+ if(t.classList.contains('dlock')){DR().people[+t.dataset.i].lock=t.value===''?'':+t.value;save();G.dr=null;render()}
  if(t.classList.contains('tsel')){const cur=new Set(S.tuneSel??S.tunes.map(x=>x.id));t.checked?cur.add(t.dataset.id):cur.delete(t.dataset.id);S.tuneSel=S.tunes.map(x=>x.id).filter(id=>cur.has(id));save();const n=selTunes().length;for(const [id,v] of [['tselCnt',n],['tmax',n]]){const e=$('#'+id);if(e)e.textContent=v}const q=$('#tn');if(q){q.max=n;q.value=n}const g=$('#tGo');if(g)g.disabled=!n}
  if(t.classList.contains('psel')){const cur=new Set(S.picSel??S.pics.map(x=>x.id));t.checked?cur.add(t.dataset.id):cur.delete(t.dataset.id);S.picSel=S.pics.map(x=>x.id).filter(id=>cur.has(id));save();const n=selPics().length;for(const [id,v] of [['pselCnt',n],['pmax',n]]){const e=$('#'+id);if(e)e.textContent=v}const q=$('#pn');if(q){q.max=n;q.value=n}const g=$('#pGo');if(g)g.disabled=!n}
  if(t.classList.contains('hidec')){const k=t.dataset.k;S.hide=S.hide.filter(x=>x!==k);if(!t.checked)S.hide.push(k);save()}
