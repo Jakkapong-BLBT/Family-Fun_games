@@ -374,11 +374,12 @@ async function songEnter(s){G.s={song:s,phase:'idle',L:lyricsOf(s)};G.edit=null;
  if(r==='ok')setStat('🙈 ผู้แข่งขัน ยืนหันหลังให้จอ แล้วกด ▶ เริ่มเพลง');else if(r==='yt-block')setStat('⚠️ เพลงนี้เป็นลิงก์ YouTube ซึ่ง claude.ai ไม่ยอมให้เล่น · กลับไปที่รายชื่อเพลง กด ✏️ แล้วใส่ไฟล์เพลง (MP3) ในช่อง “ไฟล์ต้นฉบับ”','err');else setStat('⚠️ '+r,'err')}
 
 /* ---------- ทายเพลงจากดนตรี ---------- */
-const TSTEP=[3,6,10,15],TPTS=[3,2,1,1];
+const TPTS=[3,2,1,1];
+const tSteps=()=>{const L=Math.max(1,+S.set.tlen||10);return [L,L+5,L+10,L+20]};
 const selTunes=()=>S.tuneSel?S.tunes.filter(x=>S.tuneSel.includes(x.id)):S.tunes;
 function vTuneSetup(){const n=selTunes().length;return `<div class="bar"><h2>🎹 ทายเพลงจากดนตรี</h2><button data-a="home">← หน้าเกม</button></div>${modeHTML()}
-<div class="panel"><p style="margin-top:0"><b>วิธีเล่น:</b> เปิดดนตรีให้ฟัง ${TSTEP[0]} วินาที (ไม่มีเสียงร้อง) แล้วทายว่าเพลงอะไร · ยังไม่มีใครรู้? กด “ฟังยาวขึ้น” เป็น ${TSTEP.slice(1).join(' → ')} วินาที · ยิ่งฟังน้อยยิ่งได้คะแนนมาก (${TPTS.slice(0,3).join(' / ')} คะแนน) · ตอบผิดส่งต่อ${UL()}ถัดไป</p>
-<div class="row"><label>จำนวนเพลงที่จะเล่น (สูงสุด <span id="tmax">${n}</span>)<input id="tn" type="number" min="1" max="${n}" value="${Math.min(S.set.tn||n,n)||n}" inputmode="numeric"></label><label>ลำดับ<select id="to"><option value="rand" ${S.set.to!=='seq'?'selected':''}>สุ่ม</option><option value="seq" ${S.set.to==='seq'?'selected':''}>ตามรายการ</option></select></label><label>เวลาตอบต่อ${UL()}<select id="qs">${secOpts(S.set.tsec??15,[5,10,15,20,30])}</select></label><button class="primary" data-a="tStart" id="tGo" ${n?'':'disabled'}>▶ เริ่มเกม</button></div></div>
+<div class="panel"><p style="margin-top:0"><b>วิธีเล่น:</b> เปิดดนตรีให้ฟังตามเวลาที่ตั้ง (ไม่มีเสียงร้อง) แล้วทายว่าเพลงอะไร · ยังไม่มีใครรู้? กด “ฟังยาวขึ้น” ครั้งละ +5 / +10 / +20 วินาที · ยิ่งฟังน้อยยิ่งได้คะแนนมาก (${TPTS.slice(0,3).join(' / ')} คะแนน) · ตอบผิดส่งต่อ${UL()}ถัดไป</p>
+<div class="row"><label>จำนวนเพลงที่จะเล่น (สูงสุด <span id="tmax">${n}</span>)<input id="tn" type="number" min="1" max="${n}" value="${Math.min(S.set.tn||n,n)||n}" inputmode="numeric"></label><label>ลำดับ<select id="to"><option value="rand" ${S.set.to!=='seq'?'selected':''}>สุ่ม</option><option value="seq" ${S.set.to==='seq'?'selected':''}>ตามรายการ</option></select></label><label>ให้ฟังรอบแรกกี่วินาที<select id="tlen">${[3,5,10,15,20,30].map(x=>`<option value="${x}" ${(+S.set.tlen||10)===x&&!S.set.tlenc?'selected':''}>${x} วินาที</option>`).join('')}<option value="0" ${S.set.tlenc?'selected':''}>✏️ กำหนดเอง</option></select></label><label>กำหนดเอง (วินาที)<input id="tlenc" type="number" min="1" max="120" inputmode="numeric" value="${S.set.tlenc?S.set.tlen:''}" placeholder="เช่น 12"></label><label>เวลาตอบต่อ${UL()}<select id="qs">${secOpts(S.set.tsec??15,[5,10,15,20,30])}</select></label><button class="primary" data-a="tStart" id="tGo" ${n?'':'disabled'}>▶ เริ่มเกม</button></div></div>
 <div class="panel adm"><h3 style="margin:0 0 8px">⚙️ Admin: เพลง (${S.tunes.length})</h3>
 <div class="ctl" style="align-items:center"><b>เลือกเพลงที่จะใช้: <span id="tselCnt">${n}</span>/${S.tunes.length}</b><button data-a="tsAll">✅ เลือกทั้งหมด</button><button data-a="tsNone">⬜ ไม่เลือกเลย</button></div>
 <div class="list" style="margin-top:8px">${S.tunes.map((t,i)=>`<div class="item"><input type="checkbox" class="tsel" data-id="${t.id}" style="width:24px;height:24px;flex:none" ${!S.tuneSel||S.tuneSel.includes(t.id)?'checked':''} aria-label="ใช้เพลงที่ ${i+1}"><span style="font-size:24px">${t.audio?'🎵':'▶️'}</span><span class="t"><b>${esc(t.title)}</b>${t.artist?' — '+esc(t.artist):''}<br><span class="note">เริ่มที่ ${fmt(t.start||0)}${t.hint?' · ใบ้: '+esc(t.hint):''}${!t.audio&&!YT_OK?' · <b style="color:var(--no)">YouTube เล่นใน claude.ai ไม่ได้ ใช้บนเว็บที่ฝากไว้</b>':''}</span></span><button data-a="tDel" data-id="${t.id}" aria-label="ลบ">🗑</button></div>`).join('')||'<p class="note">ยังไม่มีเพลง</p>'}</div>
@@ -392,7 +393,7 @@ function vTunePlay(){const g=G.t,it=g.list[g.i],yt=!it.audio&&ytId(it.yt);return
 ${turnHTML()}<div class="stage tunest"><div class="eq${g.playing?' on':''}" id="teq">${Array.from({length:9},(_,i)=>`<i style="animation-delay:${(i*.11).toFixed(2)}s"></i>`).join('')}</div>
 <div class="q" id="tq">${g.done?'':'🎵 เพลงนี้คือเพลงอะไร?'}</div>${g.hint&&!g.done?`<div class="meta" style="font-size:20px">💡 ${it.hint?esc(it.hint)+' · ':''}${it.artist?'ศิลปินขึ้นต้นด้วย “'+esc([...it.artist][0])+'” · ':''}ชื่อเพลง ${[...it.title.replace(/\s/g,'')].length} ตัวอักษร</div>`:''}
 ${g.done?`<div class="ans">${esc(it.title)}</div><div class="meta" style="font-size:22px">${esc(it.artist||'')}</div>`:''}<div class="meta" id="tstat">${g.msg||''}</div></div>
-<div class="ctl">${g.done?`<button class="primary" data-a="tNext" style="flex:1">${g.i+1<g.list.length?'⏭ เพลงต่อไป':'🏁 ดูสรุปผล'}</button><button data-a="tRevPlay">🔊 ฟังต่ออีก 15 วิ</button>`:`<button class="primary" data-a="tPlay">▶ ฟัง ${TSTEP[g.step]} วิ</button><button data-a="tMore" ${g.step>=TSTEP.length-1?'disabled':''}>➕ ฟังยาวขึ้น (${TSTEP[Math.min(g.step+1,TSTEP.length-1)]} วิ)</button><button data-a="tHint">💡 ใบ้</button><button data-a="tRev">👁 เฉลย</button>`}</div>
+<div class="ctl">${g.done?`<button class="primary" data-a="tNext" style="flex:1">${g.i+1<g.list.length?'⏭ เพลงต่อไป':'🏁 ดูสรุปผล'}</button><button data-a="tFull">⏮ เล่นตั้งแต่ต้นเพลง</button><button data-a="tRevPlay">▶ เล่นต่อจากท่อนที่ทาย</button><button data-a="tStopP">⏹ หยุดเพลง</button>`:`<button class="primary" data-a="tPlay">▶ ฟัง ${tSteps()[g.step]} วิ</button><button data-a="tMore" ${g.step>=tSteps().length-1?'disabled':''}>➕ ฟังยาวขึ้น (${tSteps()[Math.min(g.step+1,tSteps().length-1)]} วิ)</button><button data-a="tHint">💡 ใบ้</button><button data-a="tRev">👁 เฉลย</button>`}</div>
 ${g.done?'':`<div class="ctl"><button class="ok" data-a="tRight">✔ ตอบถูก +${TPTS[g.step]}</button><button class="no" data-a="tWrong">✘ ผิด / ส่งต่อ</button><button data-a="pause" id="pauseBtn">⏸ พัก</button></div>`}`}
 const TP={k:'',y:null,iv:0,url:''};
 function tKill(){const h=$('#tuneYt');if(h){h.hidden=true;h.innerHTML=''}clearInterval(TP.iv);try{$('#aud3').pause()}catch(e){}if(TP.url)URL.revokeObjectURL(TP.url);TP.url='';try{TP.y&&TP.y.destroy()}catch(e){}TP.y=null;TP.k=''}
@@ -403,13 +404,13 @@ async function tLoad(){tKill();const g=G.t,it=g.list[g.i];g.playing=false;
  const h=$('#tuneYt');h.innerHTML='<div style="position:relative"><div id="ytt"></div><div class="ytcover" id="ytcov">🎵 ซ่อนวิดีโอไว้ไม่ให้เห็นชื่อเพลง</div></div>';h.hidden=false;TP.k='yt';TP.y=await new Promise(r=>{const p=new YT.Player('ytt',{width:320,height:180,videoId:id,playerVars:{rel:0,playsinline:1,controls:0},events:{onReady:()=>r(p)}})})}
 function tSet(msg){G.t.msg=msg;const e=$('#tstat');if(e)e.textContent=msg}
 function tEq(on){G.t.playing=on;const e=$('#teq');if(e)e.classList.toggle('on',on)}
-function tPlay(len,after){const g=G.t,it=g.list[g.i],st=+it.start||0;if(!TP.k){flash(g.msg||'ยังโหลดเพลงไม่เสร็จ');return}clearInterval(TP.iv);tStop();
+function tPlay(len,after,from){const g=G.t,it=g.list[g.i],st=from??(+it.start||0);if(!TP.k){flash(g.msg||'ยังโหลดเพลงไม่เสร็จ');return}clearInterval(TP.iv);tStop();
  if(TP.k==='file'){const a=$('#aud3');a.currentTime=st;a.play().catch(()=>flash('กดเล่นอีกครั้ง'))}else{try{TP.y.unMute();TP.y.setVolume(100);TP.y.seekTo(st,true);TP.y.playVideo()}catch(e){}}
- let began=0;const t0=performance.now();tSet('⏳ กำลังเปิดเพลง…');
+ let began=0;const t0=performance.now();tSet('⏳ กำลังเปิดเพลง…');if(!isFinite(len)){const e=TP.k==='file'?$('#aud3'):null;if(e)e.onended=()=>{clearInterval(TP.iv);tEq(false);tSet('🏁 จบเพลง')}}
  TP.iv=setInterval(()=>{if(TM.paused)return;let t=0,ok=true;if(TP.k==='file')t=$('#aud3').currentTime;else{try{t=TP.y.getCurrentTime();ok=TP.y.getPlayerState()===1}catch(e){ok=false}}
-  if(!began){if(ok&&t>=st-.4&&t<st+3){began=performance.now();tEq(true);tSet('🎵 กำลังเล่น…')}else if(performance.now()-t0>4000)tSet('⏳ รอ YouTube… ถ้ามีโฆษณา กดข้ามที่วิดีโอ');return}
-  if(t>=st+len||performance.now()-began>len*1000+1500){clearInterval(TP.iv);if(TP.k==='file')$('#aud3').pause();else try{TP.y.pauseVideo()}catch(e){}tEq(false);after&&after()}},60)}
-function tAfterClip(){if(G.t.done)return;tSet(`⏹ ฟังแล้ว ${TSTEP[G.t.step]} วิ · ${T().n} ตอบเลย!`);turnTimer(S.set.tsec??15)}
+  const cov=$('#ytcov');if(!began){if(ok&&t>=st-.4&&t<st+3){began=performance.now();tEq(true);tSet(isFinite(len)?'🎵 กำลังเล่น…':'🎵 เล่นเพลงเต็ม… กด ⏹ หยุด ได้ตลอด');if(cov&&!G.t.done)cov.hidden=false}else if(performance.now()-t0>2500){tSet('📺 มีโฆษณาจาก YouTube · กด “ข้ามโฆษณา / Skip” ที่วิดีโอด้านล่าง แอปจะเล่นเพลงต่อเอง');if(cov)cov.hidden=true}return}
+  if(isFinite(len)&&(t>=st+len||performance.now()-began>len*1000+1500)){clearInterval(TP.iv);if(TP.k==='file')$('#aud3').pause();else try{TP.y.pauseVideo()}catch(e){}tEq(false);after&&after()}},60)}
+function tAfterClip(){if(G.t.done)return;tSet(`⏹ ฟังแล้ว ${tSteps()[G.t.step]} วิ · ${T().n} ตอบเลย!`);turnTimer(S.set.tsec??15)}
 async function tGoTo(i){const g=G.t;g.i=i;g.step=0;g.done=false;g.hint=false;g.msg='';render();await tLoad();if(G.t===g){tSet(g.msg||'กด ▶ ฟัง เพื่อเริ่ม')}}
 
 /* ---------- แบ่งทีม (จับโถ) ---------- */
@@ -636,14 +637,16 @@ const A={
  tDel:b=>{S.tunes=S.tunes.filter(x=>x.id!==b.dataset.id);if(S.tuneSel)S.tuneSel=S.tuneSel.filter(x=>x!==b.dataset.id);save();render()},
  tsAll:()=>{S.tuneSel=null;save();render()},tsNone:()=>{S.tuneSel=[];save();render()},
  tFind:()=>{const q=(($('#t_t')?.value||'')+' '+($('#t_ar')?.value||'')+' คาราโอเกะ karaoke instrumental').trim();const a=document.createElement('a');a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(q);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()},
- tStart:()=>{const pool=selTunes();if(!pool.length){flash('ยังไม่ได้เลือกเพลง');return}const n=Math.max(1,Math.min(pool.length,+$('#tn').value||pool.length));S.set.tn=n;S.set.to=$('#to').value;S.set.tsec=+$('#qs').value;save();G.t={list:(S.set.to==='seq'?pool:shuffle(pool)).slice(0,n),i:0};tGoTo(0)},
- tPlay:()=>tPlay(TSTEP[G.t.step],tAfterClip),
- tMore:()=>{const g=G.t;if(g.step<TSTEP.length-1)g.step++;render();tPlay(TSTEP[g.step],tAfterClip)},
+ tStart:()=>{const pool=selTunes();if(!pool.length){flash('ยังไม่ได้เลือกเพลง');return}const lv=+$('#tlen').value,lc=Math.round(+$('#tlenc').value);if(lv===0&&!(lc>=1&&lc<=120)){flash('ใส่จำนวนวินาทีที่กำหนดเอง (1–120)');return}S.set.tlen=lv===0?lc:lv;S.set.tlenc=lv===0;const n=Math.max(1,Math.min(pool.length,+$('#tn').value||pool.length));S.set.tn=n;S.set.to=$('#to').value;S.set.tsec=+$('#qs').value;save();G.t={list:(S.set.to==='seq'?pool:shuffle(pool)).slice(0,n),i:0};tGoTo(0)},
+ tPlay:()=>tPlay(tSteps()[G.t.step],tAfterClip),
+ tMore:()=>{const g=G.t;if(g.step<tSteps().length-1)g.step++;render();tPlay(tSteps()[g.step],tAfterClip)},
  tHint:()=>{G.t.hint=true;render()},
- tRight:()=>{const g=G.t;clearInterval(TP.iv);tStop();const p=TPTS[g.step];addScore(G.turn,p);fanfare();bigX(true);flash(`🎉 ${T().n} ถูกต้อง! +${p}`);g.done=true;render();tPlay(15)},
+ tRight:()=>{const g=G.t;clearInterval(TP.iv);tStop();const p=TPTS[g.step];addScore(G.turn,p);fanfare();bigX(true);flash(`🎉 ${T().n} ถูกต้อง! +${p}`);g.done=true;render();tPlay(Infinity)},
  tWrong:()=>{buzz();bigX();clearInterval(TP.iv);try{$('#aud3').pause();TP.y&&TP.y.pauseVideo()}catch(e){}tEq(false);const p=T().n;nextTurn();flash(`✘ ${p} ผิด → ${T().n}`);tSet(`${T().n} ตอบต่อ · กด ▶ ฟังซ้ำได้`);turnTimer(S.set.tsec??15)},
- tRev:()=>{const g=G.t;tStop();clearInterval(TP.iv);g.done=true;render();tPlay(15)},
- tRevPlay:()=>tPlay(15),
+ tRev:()=>{const g=G.t;tStop();clearInterval(TP.iv);g.done=true;render();tPlay(Infinity)},
+ tRevPlay:()=>tPlay(Infinity),
+ tFull:()=>tPlay(Infinity,null,0),
+ tStopP:()=>{clearInterval(TP.iv);try{$('#aud3').pause();TP.y&&TP.y.pauseVideo()}catch(e){}tEq(false);tSet('⏹ หยุดเพลงแล้ว')},
  tNext:()=>{const g=G.t;tStop();if(g.i+1>=g.list.length){tKill();g.end=true;render();return}nextTurn();tGoTo(g.i+1)},
  muT:()=>{S.music=!S.music;save();muApply();flash(S.music?'🎵 เปิดดนตรีประกอบ':'🔇 ปิดดนตรีประกอบ')},
  loff:b=>{const s=G.s.song;s.loff=Math.round(((+s.loff||0)+(+b.dataset.d))*10)/10;save();const v=$('#loffV');if(v)v.textContent=(s.loff>0?'+':'')+s.loff.toFixed(1)+' วิ';G.s.li=-2;flash((s.loff>=0?'เนื้อขึ้นเร็วขึ้น ':'เนื้อขึ้นช้าลง ')+Math.abs(s.loff).toFixed(1)+' วิ')},
@@ -664,6 +667,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.classList.contains('dgn')){DR().gnames[+t.dataset.i]=t.value.trim();save();G.dr=null;render()}
  if(t.classList.contains('dpot')){DR().people[+t.dataset.i].pot=+t.value;save();G.dr=null;render()}
  if(t.classList.contains('dlock')){DR().people[+t.dataset.i].lock=t.value===''?'':+t.value;save();G.dr=null;render()}
+ if(t.id==='tlenc'&&+t.value>0){const sl=$('#tlen');if(sl)sl.value='0'}
  if(t.classList.contains('tsel')){const cur=new Set(S.tuneSel??S.tunes.map(x=>x.id));t.checked?cur.add(t.dataset.id):cur.delete(t.dataset.id);S.tuneSel=S.tunes.map(x=>x.id).filter(id=>cur.has(id));save();const n=selTunes().length;for(const [id,v] of [['tselCnt',n],['tmax',n]]){const e=$('#'+id);if(e)e.textContent=v}const q=$('#tn');if(q){q.max=n;q.value=n}const g=$('#tGo');if(g)g.disabled=!n}
  if(t.classList.contains('psel')){const cur=new Set(S.picSel??S.pics.map(x=>x.id));t.checked?cur.add(t.dataset.id):cur.delete(t.dataset.id);S.picSel=S.pics.map(x=>x.id).filter(id=>cur.has(id));save();const n=selPics().length;for(const [id,v] of [['pselCnt',n],['pmax',n]]){const e=$('#'+id);if(e)e.textContent=v}const q=$('#pn');if(q){q.max=n;q.value=n}const g=$('#pGo');if(g)g.disabled=!n}
  if(t.classList.contains('hidec')){const k=t.dataset.k;S.hide=S.hide.filter(x=>x!==k);if(!t.checked)S.hide.push(k);save()}
