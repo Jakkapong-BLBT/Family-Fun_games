@@ -397,21 +397,26 @@ ${g.done?`<div class="ans">${esc(it.title)}</div><div class="meta" style="font-s
 ${g.done?'':`<div class="ctl"><button class="ok" data-a="tRight">✔ ตอบถูก +${TPTS[g.step]}</button><button class="no" data-a="tWrong">✘ ผิด / ส่งต่อ</button><button data-a="pause" id="pauseBtn">⏸ พัก</button></div>`}`}
 const TP={k:'',y:null,iv:0,url:''};
 function tKill(){const h=$('#tuneYt');if(h){h.hidden=true;h.innerHTML=''}clearInterval(TP.iv);try{$('#aud3').pause()}catch(e){}if(TP.url)URL.revokeObjectURL(TP.url);TP.url='';try{TP.y&&TP.y.destroy()}catch(e){}TP.y=null;TP.k=''}
-async function tLoad(){tKill();const g=G.t,it=g.list[g.i];g.playing=false;
+async function tLoad(){tKill();const g=G.t,it=g.list[g.i];g.playing=false;g.warm=false;
  if(it.audio){TP.k='file';TP.url=URL.createObjectURL(it.audio);$('#aud3').src=TP.url;return}
  const id=ytId(it.yt);if(!id){g.msg='⚠️ เพลงนี้ไม่มีไฟล์หรือลิงก์';return}if(!YT_OK){g.msg='⚠️ ลิงก์ YouTube เล่นใน claude.ai ไม่ได้ ใช้บนเว็บที่ฝากไว้ หรือใส่ไฟล์แทน';return}
  try{await ytApi()}catch(e){g.msg='⚠️ โหลด YouTube ไม่ได้';return}
- const h=$('#tuneYt');h.innerHTML='<div style="position:relative"><div id="ytt"></div><div class="ytcover" id="ytcov">🎵 ซ่อนวิดีโอไว้ไม่ให้เห็นชื่อเพลง</div></div>';h.hidden=false;TP.k='yt';TP.y=await new Promise(r=>{const p=new YT.Player('ytt',{width:320,height:180,videoId:id,playerVars:{rel:0,playsinline:1,controls:0},events:{onReady:()=>r(p)}})})}
+ const h=$('#tuneYt');h.innerHTML='<div style="position:relative"><div id="ytt"></div><div class="ytcover" id="ytcov">🎵 ซ่อนวิดีโอไว้ไม่ให้เห็นชื่อเพลง</div></div>';h.hidden=false;TP.k='yt';TP.y=await new Promise(r=>{const p=new YT.Player('ytt',{width:320,height:180,videoId:id,playerVars:{rel:0,playsinline:1,controls:0},events:{onReady:()=>r(p)}})});tWarm()}
+function tWarm(){const g=G.t,it=g.list[g.i],st=+it.start||0;g.warm=true;clearInterval(TP.iv);try{TP.y.mute();TP.y.playVideo()}catch(e){}const t0=performance.now();let kick=t0;tSet('⏳ กำลังเตรียมเพลง…');
+ TP.iv=setInterval(()=>{if(G.t!==g){clearInterval(TP.iv);return}let ps=-1,t=0;try{ps=TP.y.getPlayerState();t=TP.y.getCurrentTime()}catch(e){}const cov=$('#ytcov');
+  if(ps===1&&t>.6){clearInterval(TP.iv);try{TP.y.pauseVideo();TP.y.seekTo(st,true)}catch(e){}if(cov&&!g.done)cov.hidden=false;g.warm=false;tSet('✅ เตรียมเพลงเสร็จ ไม่มีโฆษณาคั่นแล้ว · กด ▶ ฟัง ได้เลย');return}
+  const el=performance.now()-t0;if(el>2500){if(cov)cov.hidden=true;tSet(`📺 กำลังเล่นโฆษณาแบบปิดเสียงให้จบก่อน (${Math.round(el/1000)} วิ) · กด “Skip / ข้ามโฆษณา” ที่วิดีโอด้านล่างได้เลย`)}
+  if(ps!==1&&ps!==3&&performance.now()-kick>2500){kick=performance.now();try{TP.y.playVideo()}catch(e){}}},200)}
 function tSet(msg){G.t.msg=msg;const e=$('#tstat');if(e)e.textContent=msg}
 function tEq(on){G.t.playing=on;const e=$('#teq');if(e)e.classList.toggle('on',on)}
-function tPlay(len,after,from){const g=G.t,it=g.list[g.i],st=from??(+it.start||0);if(!TP.k){flash(g.msg||'ยังโหลดเพลงไม่เสร็จ');return}clearInterval(TP.iv);tStop();
+function tPlay(len,after,from){const g=G.t,it=g.list[g.i],st=from??(+it.start||0);if(g.warm){flash('⏳ กำลังเตรียมเพลง/รอโฆษณาจบ รอสักครู่');return}if(!TP.k){flash(g.msg||'ยังโหลดเพลงไม่เสร็จ');return}clearInterval(TP.iv);tStop();
  if(TP.k==='file'){const a=$('#aud3');a.currentTime=st;a.play().catch(()=>flash('กดเล่นอีกครั้ง'))}else{try{TP.y.unMute();TP.y.setVolume(100);TP.y.seekTo(st,true);TP.y.playVideo()}catch(e){}}
  let began=0;const t0=performance.now();tSet('⏳ กำลังเปิดเพลง…');if(!isFinite(len)){const e=TP.k==='file'?$('#aud3'):null;if(e)e.onended=()=>{clearInterval(TP.iv);tEq(false);tSet('🏁 จบเพลง')}}
  TP.iv=setInterval(()=>{if(TM.paused)return;let t=0,ok=true;if(TP.k==='file')t=$('#aud3').currentTime;else{try{t=TP.y.getCurrentTime();ok=TP.y.getPlayerState()===1}catch(e){ok=false}}
   const cov=$('#ytcov');if(!began){if(ok&&t>=st-.4&&t<st+3){began=performance.now();tEq(true);tSet(isFinite(len)?'🎵 กำลังเล่น…':'🎵 เล่นเพลงเต็ม… กด ⏹ หยุด ได้ตลอด');if(cov&&!G.t.done)cov.hidden=false}else if(performance.now()-t0>2500){tSet('📺 มีโฆษณาจาก YouTube · กด “ข้ามโฆษณา / Skip” ที่วิดีโอด้านล่าง แอปจะเล่นเพลงต่อเอง');if(cov)cov.hidden=true}return}
   if(isFinite(len)&&(t>=st+len||performance.now()-began>len*1000+1500)){clearInterval(TP.iv);if(TP.k==='file')$('#aud3').pause();else try{TP.y.pauseVideo()}catch(e){}tEq(false);after&&after()}},60)}
 function tAfterClip(){if(G.t.done)return;tSet(`⏹ ฟังแล้ว ${tSteps()[G.t.step]} วิ · ${T().n} ตอบเลย!`);turnTimer(S.set.tsec??15)}
-async function tGoTo(i){const g=G.t;g.i=i;g.step=0;g.done=false;g.hint=false;g.msg='';render();await tLoad();if(G.t===g){tSet(g.msg||'กด ▶ ฟัง เพื่อเริ่ม')}}
+async function tGoTo(i){const g=G.t;g.i=i;g.step=0;g.done=false;g.hint=false;g.msg='';render();await tLoad();if(G.t===g&&!g.warm){tSet(g.msg||'กด ▶ ฟัง เพื่อเริ่ม')}}
 
 /* ---------- แบ่งทีม (จับโถ) ---------- */
 const GL='ABCDEFGH';
